@@ -126,3 +126,7 @@ Per-seed training time, epochs, micro-batch, grad-accum, epoch losses and temper
 ## Supplementary analysis (2026-12-19)
 
 Per-decision records, case-level bootstrap CIs, soft accuracy, workflow accuracy, the official same-harness checkpoint evaluation and the primary/secondary endpoint declaration are in [SUPPLEMENT_2026-12-19.md](SUPPLEMENT_2026-12-19.md); the declaration is in [docs/PREREGISTRATION_2026-12-19.md](../../docs/PREREGISTRATION_2026-12-19.md).
+
+## Matched MLP/linear residual controls (2026-12-19)
+
+The 30-seed Stage-B matched controls were completed. Hybrid Q8 MacroPrimary 0.8080 / overall 0.7669; hybrid MLP 0.8072 / 0.7667; hybrid linear 0.8110 / 0.7703. Q8 - MLP MacroPrimary +0.08pp (case-bootstrap 95% CI -0.16 to +0.31pp), overall +0.03pp (-0.21 to +0.26pp); Q8 - linear MacroPrimary -0.31pp (-0.54 to -0.08pp), overall -0.34pp (-0.58 to -0.10pp). Thus the Q8 gain over Native is reproduced by both classical residual controls and is not Q8-specific; the low-rank linear residual is slightly better on the primary endpoints. The full control table, soft/Brier/ECE and workflow results, and interpretation are in [SUPPLEMENT_2026-12-19.md](SUPPLEMENT_2026-12-19.md). Control Stage-B checkpoints were not retained (runs used --no-save-model); per-decision test records and summaries are in per_item/controls/.

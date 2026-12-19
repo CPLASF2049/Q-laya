@@ -252,16 +252,16 @@ The official fine-tuned checkpoint `convaiinnovations/laya-typed-decisions` repo
 | Soft accuracy | 0.471 | not reported | not reported |
 | Score QWK / MacroPrimary | QWK not published | 0.8385 / 0.8080 | 0.7995 / 0.7820 |
 
-- At the official headline metric, **overall accuracy, Q-Laya hybrid is at parity** (0.7669 vs 0.766); the 30-seed mean's 95% interval ([0.7585, 0.7753]) contains 0.766. Do not compare MacroPrimary 0.8080 directly to accuracy 0.766.
+- At the official headline metric, **overall accuracy, Q-Laya hybrid is at parity** (0.7669 vs 0.766); the case-level bootstrap 95% CI ([0.7493, 0.7838]) contains 0.766 (seed-level CI [0.7585, 0.7753]). Do not compare MacroPrimary 0.8080 directly to accuracy 0.766.
 - **Our "Native" is a same-protocol re-training from the base Laya checkpoint, not the official fine-tuned checkpoint.** The main hybrid-vs-Native result is a controlled comparison against that re-training.
-- Q-Laya uses 5,000 training decisions (1,000 cases) plus 500 dev and 500 calibration decisions; the official checkpoint used all 6,000 training decisions. The same-harness evaluation of the official checkpoint needed for a metric-by-metric comparison is not part of this release.
+- Q-Laya uses 5,000 training decisions (1,000 cases) plus 500 dev and 500 calibration decisions; the official checkpoint used all 6,000 training decisions. A same-harness evaluation of the official checkpoint is now included in the supplementary analysis; it remains a single external model, not a seed-matched baseline.
 
 ## Scope and Limitations
 
-- **Not a quantum-advantage claim.** The VQC is classically simulated; the clean run has no matched classical residual (MLP/linear) hybrid control, so the observed improvement belongs to the residual-hybrid architecture rather than specifically to the quantum circuit.
+- **Not a quantum-advantage claim.** The VQC is classically simulated. Matched Stage-B MLP and low-rank linear residual controls were added: hybrid MLP is statistically indistinguishable from hybrid Q8 on both primary endpoints, and the linear residual is slightly better than Q8 on the primary endpoints, soft accuracy and Brier. The hybrid-vs-Native improvement should therefore be attributed to the residual-hybrid architecture, not specifically to the quantum circuit.
 - **Not a demonstrated win over the official checkpoint** on its headline accuracy (parity under the current protocol).
 - **Calibration**: ECE is worse than Native for choice and score; report and handle this before using probabilities for routing, abstention, or thresholds.
-- **Evaluation uncertainty**: the test split has 400 cases / 2,000 decisions. Seed-level intervals quantify seed variation, not test-set sampling uncertainty. Per-decision exports for case-level bootstrap and soft-accuracy/workflow breakdown are not yet included in the 30-seed artifacts.
+- **Evaluation uncertainty**: the test split has 400 cases / 2,000 decisions. Seed-level intervals quantify seed variation; case-level bootstrap intervals (400 cases, all 5 decisions per case, 2,000 draws) quantify test-set sampling uncertainty. Per-decision exports, soft accuracy, workflow accuracy and the official same-harness evaluation are included in `results_4090_30seed/`.
 - **Data scope**: four typed-decisions workflows, English only. Generalization beyond these workflows is not established.
 
 ## Reproduce Training
@@ -336,7 +336,7 @@ The supplementary analysis provides per-decision test records, case-level bootst
 - Official checkpoint (same harness): overall accuracy 0.7660, MacroPrimary 0.8121; hybrid is at parity on the primary metrics (MacroPrimary -0.41pp, CI -1.50 to +0.67pp; overall +0.09pp, CI -1.03 to +1.21pp), and not a demonstrated win.
 - Soft accuracy (official definition mean(p * target)): hybrid 0.5097, native 0.4981, official refit 0.5157. The official page's 0.471 / ECE 0.213 use its shipped `temperature_by_options`; refitting on our calib gives 0.5157 / 0.1306. ECE comparisons are exploratory; Q-Laya's saved temperatures do not improve test ECE relative to raw T=1 in this split.
 - Workflow accuracy: hybrid is above native in all four workflows (CI excludes zero); official's same-harness workflow values do not reproduce the page's four workflow values exactly (by-primitive/overall match). See the supplement.
-- Matched Stage-B hybrid MLP and linear residual controls are being added; they are secondary/exploratory.
+- Matched Stage-B controls (30 seeds each): hybrid MLP MacroPrimary 0.8072 / overall 0.7667; hybrid linear 0.8110 / 0.7703; hybrid Q8 0.8080 / 0.7669. Q8 - MLP MacroPrimary +0.08pp (CI -0.16 to +0.31pp), overall +0.03pp (CI -0.21 to +0.26pp); Q8 - linear MacroPrimary -0.31pp (CI -0.54 to -0.08pp), overall -0.34pp (CI -0.58 to -0.10pp). No Q8-specific advantage over matched classical residuals; control details in the supplement.
 
 ## License and Contact
 

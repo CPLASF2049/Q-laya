@@ -134,8 +134,46 @@ The matched Stage-B hybrid MLP and hybrid linear residual controls use the same
 Native + residual protocol with the Q8 head replaced by the matched
 MLP(8->8->11->5->1 with the same d->8 projection and gate; total 421,302,193
 parameters) or the low-rank linear residual (total 421,302,037 parameters).
-The 30-seed Stage-A MLP/linear heads are complete and the 60 Stage-B
-MLP/linear runs are running; the code path passed a one-batch smoke test that
-also saved per-item test records. Their control rows are not included in the
-table above yet. They are secondary/exploratory and do not change the primary
-hybrid-vs-Native endpoints.
+All 30 seeds of both controls completed (`--no-save-model`; per-decision test
+records and summaries retained). They are secondary/exploratory and do not
+change the two primary hybrid-vs-Native endpoints.
+
+30-seed mean, calibrated temperatures; parentheses are case-bootstrap 95% CIs:
+
+| Model | MacroPrimary | Overall accuracy | Soft accuracy | Brier (soft) | ECE |
+|---|---:|---:|---:|---:|---:|
+| Hybrid Q8 | 0.8080 (0.7909, 0.8244) | 0.7669 (0.7493, 0.7838) | 0.5097 (0.4994, 0.5205) | 0.0560 (0.0520, 0.0603) | 0.1414 (0.1279, 0.1566) |
+| Native | 0.7820 (0.7637, 0.7992) | 0.7369 (0.7188, 0.7542) | 0.4981 (0.4889, 0.5075) | 0.0678 (0.0636, 0.0722) | 0.1236 (0.1095, 0.1393) |
+| Hybrid MLP | 0.8072 (0.7903, 0.8236) | 0.7667 (0.7491, 0.7835) | 0.5089 (0.4987, 0.5195) | 0.0568 (0.0528, 0.0611) | 0.1418 (0.1276, 0.1569) |
+| Hybrid linear | **0.8110** (0.7939, 0.8280) | **0.7703** (0.7529, 0.7872) | **0.5103** (0.4999, 0.5211) | **0.0550** (0.0509, 0.0593) | 0.1442 (0.1299, 0.1597) |
+| Official (refit) | 0.8121 (0.7922, 0.8309) | 0.7660 (0.7455, 0.7865) | 0.5157 (0.5044, 0.5266) | 0.0548 (0.0501, 0.0599) | **0.1306** (0.1128, 0.1492) |
+
+Paired case-level differences (same 2,000 case draws; 30-seed mean):
+
+| Comparison | MacroPrimary | Overall accuracy | Soft accuracy | Brier (soft) | ECE |
+|---|---:|---:|---:|---:|---:|
+| Hybrid Q8 - Native | **+0.0260** (+0.0206, +0.0318) | **+0.0300** (+0.0248, +0.0355) | +0.0116 (+0.0098, +0.0133) | -0.0118 (-0.0135, -0.0101) | +0.0177 (+0.0127, +0.0232) |
+| Hybrid Q8 - Hybrid MLP | +0.0008 (-0.0016, +0.0031) | +0.0003 (-0.0021, +0.0026) | +0.0008 (+0.0004, +0.0012) | -0.0008 (-0.0014, -0.0002) | -0.0005 (-0.0026, +0.0021) |
+| Hybrid Q8 - Hybrid linear | **-0.0031** (-0.0054, -0.0008) | **-0.0034** (-0.0058, -0.0010) | -0.0006 (-0.0009, -0.0003) | +0.0010 (+0.0006, +0.0015) | **-0.0028** (-0.0051, -0.0003) |
+
+Per-seed wins (Q8 > control): MacroPrimary 14/30 vs MLP, 11/30 vs linear;
+overall accuracy 11/30 vs MLP, 9/30 vs linear.
+
+The control result is the key qualification of the main result:
+
+- The Q8 hybrid's large gain over Native is reproduced by both classical
+  residual controls: hybrid MLP is statistically indistinguishable from Q8 on
+  both primary endpoints (Q8 - MLP MacroPrimary +0.08pp, CI includes 0;
+  overall +0.03pp, CI includes 0).
+- The low-rank linear residual is slightly but significantly better than Q8 on
+  both primary endpoints (MacroPrimary -0.31pp, overall -0.34pp), soft accuracy
+  and Brier. Q8 is lower (better) than linear on ECE (exploratory, -0.0028).
+- Therefore there is **no evidence of a Q8-specific advantage over matched
+  classical residuals** in this 30-seed run. The hybrid-vs-Native improvement
+  should be attributed to the residual-hybrid architecture, not specifically
+  to the quantum circuit. The primary endpoints (Q8 vs Native) remain as
+  declared; the control comparisons and ECE are exploratory/secondary.
+
+Control Stage-B checkpoints were not retained (the runs used `--no-save-model`);
+per-decision test records, summaries and case-bootstrap outputs are in
+`per_item/controls/` and `supplement/`.
