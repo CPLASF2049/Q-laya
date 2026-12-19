@@ -23,6 +23,7 @@ from laya.train import (  # noqa: E402
 )
 from integrated import build_stage_b_model  # noqa: E402
 from metrics import metrics_for_records  # noqa: E402
+from eval_records import load_split_metadata, write_per_item_records  # noqa: E402
 
 
 def main() -> None:
@@ -57,13 +58,20 @@ def main() -> None:
         items = items[:args.max_items]
     records = calibration_records(model, tok, items, device, max_len, head_max_len,
                                   batch_size=args.batch_size)
+    case_ids, workflows = load_split_metadata(PROJECT_ROOT, args.split)
+    if args.max_items > 0:
+        case_ids, workflows = case_ids[:args.max_items], workflows[:args.max_items]
     temps = summary["temperatures"]
-    raw = metrics_for_records(records, [1.0, 1.0, 1.0])
-    cal = metrics_for_records(records, temps)
+    raw = metrics_for_records(records, [1.0, 1.0, 1.0], workflows=workflows)
+    cal = metrics_for_records(records, temps, workflows=workflows)
+    records_path = run_dir / f"eval_{args.split}_records.jsonl.gz"
+    write_per_item_records(records_path, records, case_ids, workflows,
+                           args.head, args.seed, args.split)
     out = {
         "head": args.head, "seed": args.seed, "split": args.split,
         "items": len(items), "skipped": skipped,
         "temperatures": temps,
+        "records_file": records_path.name,
         "raw": raw, "calibrated": cal,
     }
     out_path = run_dir / f"eval_{args.split}.json"

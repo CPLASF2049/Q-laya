@@ -122,3 +122,7 @@ Per-seed training time, epochs, micro-batch, grad-accum, epoch losses and temper
 - The old on-prem 2080Ti server was unreachable at export time, so its remote data could not be deleted from here.
 - The old local Windows experimental outputs under E:\desktop\QML-LAYA (the 2026-12-15 3-seed results, feature cache, logs and old reports) were deleted before finalizing this folder; they were not 2080Ti's 30-seed results and are not merged here. D:\QML-laya's old v1 model_cache/wheelhouse were left in place (not 2080 experimental results).
 - The 30-seed 4090 checkpoints remain on the cloud instance; only metrics/JSONs were downloaded. The instance can be shut down after this export.
+
+## Supplementary analysis (2026-12-19)
+
+Per-decision records, case-level bootstrap CIs, soft accuracy, workflow accuracy, the official same-harness checkpoint evaluation and the primary/secondary endpoint declaration are in [SUPPLEMENT_2026-12-19.md](SUPPLEMENT_2026-12-19.md); the declaration is in [docs/PREREGISTRATION_2026-12-19.md](../../docs/PREREGISTRATION_2026-12-19.md).

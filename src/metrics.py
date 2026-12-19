@@ -41,44 +41,75 @@ def _binary_brier(p: np.ndarray, t: np.ndarray) -> float:
     return float(((p[1] - t[1]) ** 2).mean()) if len(p) else float("nan")
 
 
+def _temp_bucket(qtype: int, k: int) -> str:
+    size = "2" if k <= 2 else "3-5" if k <= 5 else "6-10" if k <= 10 else "11+"
+    return f"{QTYPE_NAMES[int(qtype)]}:{size}"
+
+
 def metrics_for_records(records: Sequence[tuple[int, Any, Any, int]],
-                        temperatures: Sequence[float] | None = None) -> dict[str, Any]:
-    """Compute per-type and macro metrics from (qtype, logits, target, k) records.
+                        temperatures: Sequence[float] | None = None,
+                        temperature_by_options: dict[str, float] | None = None,
+                        workflows: Sequence[str] | None = None) -> dict[str, Any]:
+    """Compute per-type, overall and workflow metrics for decision records.
 
     The target may be a one-hot distribution or a teacher distribution.
     QWK uses the argmax of both distributions; MAE uses the expected level;
     RPS uses the cumulative distribution.
+
+    ``soft_accuracy`` is the official Laya definition: the mean inner product
+    of the predicted and target probability distributions over all decisions.
+    ``brier_soft`` is the mean squared L2 distance between those distributions.
+    Per-type ``brier`` remains the historical definition (binary for noul).
     """
     temps = list(temperatures) if temperatures is not None else [1.0, 1.0, 1.0]
+    by_options = dict(temperature_by_options or {})
+    if workflows is not None and len(workflows) != len(records):
+        raise ValueError(f"workflows length {len(workflows)} != records {len(records)}")
     buckets: dict[int, list[dict[str, Any]]] = {0: [], 1: [], 2: []}
-    for qtype, logits, target, k in records:
+    workflow_rows: dict[str, list[dict[str, Any]]] = {}
+    all_rows: list[dict[str, Any]] = []
+    for i, (qtype, logits, target, k) in enumerate(records):
+        qtype = int(qtype)
         z = np.asarray(logits[:k], dtype=np.float64)
         t = np.asarray(target[:k], dtype=np.float64)
-        p = _softmax(z / max(float(temps[qtype]), 1e-6))
+        T = by_options.get(_temp_bucket(qtype, int(k)), temps[qtype])
+        p = _softmax(z / max(float(T), 1e-6))
         pred = int(np.argmax(p))
         gold = int(np.argmax(t))
         correct = float(pred == gold)
         nll = float(-np.sum(t * np.log(np.clip(p, 1e-12, 1.0))))
+        soft = float(np.sum(p * t))
+        brier_soft = float(np.sum((p - t) ** 2))
         if qtype == 2:
             brier = float((p[1] - t[1]) ** 2)
         else:
-            brier = float(np.sum((p - t) ** 2))
-        item = {"p": p, "t": t, "k": int(k), "pred": pred, "gold": gold,
-                "correct": correct, "nll": nll, "brier": brier, "conf": float(p.max())}
-        buckets[int(qtype)].append(item)
+            brier = brier_soft
+        item = {"p": p, "t": t, "k": int(k), "qtype": qtype, "pred": pred, "gold": gold,
+                "correct": correct, "nll": nll, "soft": soft, "brier": brier,
+                "brier_soft": brier_soft, "conf": float(p.max())}
+        buckets[qtype].append(item)
+        all_rows.append(item)
+        if workflows is not None:
+            workflow_rows.setdefault(str(workflows[i]), []).append(item)
+
+    def summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+        return {
+            "items": len(rows),
+            "accuracy": float(np.mean([r["correct"] for r in rows])) if rows else None,
+            "nll": float(np.mean([r["nll"] for r in rows])) if rows else None,
+            "soft_accuracy": float(np.mean([r["soft"] for r in rows])) if rows else None,
+            "brier_soft": float(np.mean([r["brier_soft"] for r in rows])) if rows else None,
+            "ece": _ece(np.array([r["conf"] for r in rows]), np.array([r["correct"] for r in rows]))
+            if len(rows) >= 2 else None,
+        }
 
     by_type: dict[str, Any] = {}
     for qt, name in QTYPE_NAMES.items():
         rows = buckets[qt]
         if not rows:
             continue
-        acc = float(np.mean([r["correct"] for r in rows]))
-        nll = float(np.mean([r["nll"] for r in rows]))
-        brier = float(np.mean([r["brier"] for r in rows]))
-        ece = _ece(np.array([r["conf"] for r in rows]), np.array([r["correct"] for r in rows]))
-        entry: dict[str, Any] = {
-            "items": len(rows), "accuracy": acc, "nll": nll, "brier": brier, "ece": ece,
-        }
+        entry: dict[str, Any] = summary(rows)
+        entry["brier"] = float(np.mean([r["brier"] for r in rows]))
         if qt == 1:
             y_true = [r["gold"] for r in rows]
             y_pred = [r["pred"] for r in rows]
@@ -108,12 +139,14 @@ def metrics_for_records(records: Sequence[tuple[int, Any, Any, int]],
     if "noul" in by_type:
         primary["noul"] = by_type["noul"]["accuracy"]
     macro_primary = float(np.mean(list(primary.values()))) if primary else None
-    overall = {
-        "items": sum(len(v) for v in buckets.values()),
-        "accuracy": float(np.mean([r["correct"] for v in buckets.values() for r in v])) if any(buckets.values()) else None,
+    overall = summary(all_rows)
+    out: dict[str, Any] = {
+        "overall": overall, "by_type": by_type, "macro_primary": macro_primary,
+        "temperatures": [float(x) for x in temps],
     }
-    return {"overall": overall, "by_type": by_type, "macro_primary": macro_primary,
-            "temperatures": [float(x) for x in temps]}
+    if workflows is not None:
+        out["by_workflow"] = {name: summary(rows) for name, rows in sorted(workflow_rows.items())}
+    return out
 
 
 def metrics_for_type(records: Sequence[tuple[int, Any, Any, int]], qtype: int,

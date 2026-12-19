@@ -326,6 +326,18 @@ LICENSE_Laya                   Laya license (Apache 2.0)
 
 Data splits are case-level and disjoint: train 1,000 cases / 5,000 decisions, dev 100 / 500, calibration 100 / 500, test 400 / 2,000. The four workflows are invoice processing, security incidents, customer service, and agent-trace observability. See [`src/prepare_typed.py`](src/prepare_typed.py) for the fixed split seed and stratification.
 
+## Primary endpoints and supplementary evaluation (2026-12-19)
+
+The two **primary endpoints** are `macro_primary` = mean(choice accuracy, score QWK, noul accuracy) and `overall_accuracy`. All other metrics are secondary or exploratory; ECE, calibration, official-checkpoint comparisons, the matched MLP/linear controls and per-seed heterogeneity are exploratory. The declaration and multiplicity plan are in [`docs/PREREGISTRATION_2026-12-19.md`](docs/PREREGISTRATION_2026-12-19.md). Intervals are not multiplicity-adjusted.
+
+The supplementary analysis provides per-decision test records, case-level bootstrap intervals (400 cases resampled with replacement, retaining all 5 decisions per case; 2,000 draws), soft accuracy and workflow accuracy, and a same-harness evaluation of the official `convaiinnovations/laya-typed-decisions` checkpoint. See [`results_4090_30seed/SUPPLEMENT_2026-12-19.md`](results_4090_30seed/SUPPLEMENT_2026-12-19.md); raw per-decision records are in [`results_4090_30seed/per_item/`](results_4090_30seed/per_item/).
+
+- Hybrid vs Native (30-seed mean): MacroPrimary +2.60pp (case-bootstrap 95% CI +2.06 to +3.18pp); overall accuracy +3.00pp (+2.48 to +3.55pp). Both primary endpoints remain significant.
+- Official checkpoint (same harness): overall accuracy 0.7660, MacroPrimary 0.8121; hybrid is at parity on the primary metrics (MacroPrimary -0.41pp, CI -1.50 to +0.67pp; overall +0.09pp, CI -1.03 to +1.21pp), and not a demonstrated win.
+- Soft accuracy (official definition mean(p * target)): hybrid 0.5097, native 0.4981, official refit 0.5157. The official page's 0.471 / ECE 0.213 use its shipped `temperature_by_options`; refitting on our calib gives 0.5157 / 0.1306. ECE comparisons are exploratory; Q-Laya's saved temperatures do not improve test ECE relative to raw T=1 in this split.
+- Workflow accuracy: hybrid is above native in all four workflows (CI excludes zero); official's same-harness workflow values do not reproduce the page's four workflow values exactly (by-primitive/overall match). See the supplement.
+- Matched Stage-B hybrid MLP and linear residual controls are being added; they are secondary/exploratory.
+
 ## License and Contact
 
 The Laya source is distributed under Apache 2.0; see [`LICENSE_Laya`](LICENSE_Laya). The benchmark data is from `LocalLLaMA/typed-decisions`; use of the data is subject to its upstream terms. For questions or issues, open an issue on the [GitHub repository](https://github.com/CPLASF2049/Q-laya) or start a discussion on the [Hugging Face model repository](https://huggingface.co/CPLASF2049/Q-Laya).

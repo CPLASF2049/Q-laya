@@ -116,6 +116,68 @@ class IntegratedHybridQ8(nn.Module):
             return native + self.gate * q8
 
 
+class IntegratedHybridMLP(nn.Module):
+    """Native final-linear plus a matched low-rank MLP residual.
+
+    Same Laya scorer trunk, d->8 projection, angle scaling and gate structure
+    as IntegratedHybridQ8; only the Q8 circuit is replaced by the matched
+    MLP(8->11->5->1) used in the Stage-A MLP control.
+    """
+
+    def __init__(self, d: int, gate_init: float = 0.05, n_inputs: int = 8,
+                 hidden1: int = 11, hidden2: int = 5):
+        super().__init__()
+        self.ln = nn.LayerNorm(d)
+        self.trunk = nn.Linear(d, d)
+        self.native = nn.Linear(d, 1)
+        self.proj = nn.Linear(d, n_inputs)
+        nn.init.xavier_normal_(self.proj.weight)
+        nn.init.zeros_(self.proj.bias)
+        self.angle_scale = 3.141592653589793 / 2.0
+        self.mlp = nn.Sequential(
+            nn.Linear(n_inputs, hidden1), nn.GELU(),
+            nn.Linear(hidden1, hidden2), nn.GELU(),
+            nn.Linear(hidden2, 1),
+        )
+        self.gate = nn.Parameter(torch.full((1,), float(gate_init)))
+
+    def forward(self, markers: torch.Tensor) -> torch.Tensor:
+        with torch.autocast(device_type=markers.device.type, enabled=False):
+            m = markers.float()
+            z = F.gelu(self.trunk(self.ln(m)))
+            native = self.native(z)
+            x = self.angle_scale * torch.tanh(self.proj(z))
+            b, n_options, _ = x.shape
+            head = self.mlp(x.reshape(b * n_options, -1)).reshape(b, n_options, 1)
+            return native + self.gate * head
+
+
+class IntegratedHybridLinear(nn.Module):
+    """Native final-linear plus a matched low-rank linear residual."""
+
+    def __init__(self, d: int, gate_init: float = 0.05, n_inputs: int = 8):
+        super().__init__()
+        self.ln = nn.LayerNorm(d)
+        self.trunk = nn.Linear(d, d)
+        self.native = nn.Linear(d, 1)
+        self.proj = nn.Linear(d, n_inputs)
+        nn.init.xavier_normal_(self.proj.weight)
+        nn.init.zeros_(self.proj.bias)
+        self.angle_scale = 3.141592653589793 / 2.0
+        self.readout = nn.Linear(n_inputs, 1)
+        self.gate = nn.Parameter(torch.full((1,), float(gate_init)))
+
+    def forward(self, markers: torch.Tensor) -> torch.Tensor:
+        with torch.autocast(device_type=markers.device.type, enabled=False):
+            m = markers.float()
+            z = F.gelu(self.trunk(self.ln(m)))
+            native = self.native(z)
+            x = self.angle_scale * torch.tanh(self.proj(z))
+            b, n_options, _ = x.shape
+            head = self.readout(x.reshape(b * n_options, -1)).reshape(b, n_options, 1)
+            return native + self.gate * head
+
+
 def _copy_trunk(integrated: nn.Module, old_scorer: nn.Sequential) -> None:
     integrated.ln.load_state_dict(old_scorer[0].state_dict())
     integrated.trunk.load_state_dict(old_scorer[1].state_dict())
@@ -179,7 +241,7 @@ def build_stage_b_model(base_model_dir: str, head_name: str, seed: int,
 
 
 def build_q_laya_model(stage_b_native_dir: Path, seed: int, stage_a_dir: Path,
-                       gate_init: float = 0.05):
+                       gate_init: float = 0.05, head_name: str = "hybrid_q8"):
     """Load a fine-tuned original Laya (Stage-B Native) and add the Q8 residual.
 
     The returned model starts as the original Laya checkpoint with gate =
@@ -191,12 +253,22 @@ def build_q_laya_model(stage_b_native_dir: Path, seed: int, stage_a_dir: Path,
     model, tok, cfg = load_checkpoint(str(native_ckpt))
     d = int(model.encoder.config.hidden_size)
     old_scorer = model.scorer
-    hybrid = IntegratedHybridQ8(d=d, gate_init=gate_init, n_qubits=8, n_layers=4)
+    if head_name == "hybrid_q8":
+        hybrid = IntegratedHybridQ8(d=d, gate_init=gate_init, n_qubits=8, n_layers=4)
+        stage_head = "vqc_q8"
+    elif head_name == "hybrid_mlp":
+        hybrid = IntegratedHybridMLP(d=d, gate_init=gate_init)
+        stage_head = "mlp_q8"
+    elif head_name == "hybrid_linear":
+        hybrid = IntegratedHybridLinear(d=d, gate_init=gate_init)
+        stage_head = "linear_q8"
+    else:
+        raise ValueError(f"unsupported hybrid head: {head_name}")
     _copy_trunk(hybrid, old_scorer)
     with torch.no_grad():
         hybrid.native.weight.copy_(old_scorer[3].weight)
         hybrid.native.bias.copy_(old_scorer[3].bias)
-    stage_q8 = _load_stage_a_head(stage_a_dir, "vqc_q8", seed)
+    stage_q8 = _load_stage_a_head(stage_a_dir, stage_head, seed)
     missing, unexpected = hybrid.load_state_dict(stage_q8, strict=False)
     if unexpected:
         raise RuntimeError(f"unexpected Stage-A Q8 keys: {unexpected}")

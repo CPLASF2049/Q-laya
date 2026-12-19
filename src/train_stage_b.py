@@ -45,6 +45,7 @@ from laya.train import (  # noqa: E402
 
 from integrated import build_q_laya_model, build_stage_b_model, parameter_counts  # noqa: E402
 from metrics import metrics_for_records  # noqa: E402
+from eval_records import load_split_metadata, write_per_item_records  # noqa: E402
 
 
 def _cap(items: list[dict], n: int) -> list[dict]:
@@ -89,15 +90,16 @@ def _evaluate(model, tok, items: Sequence[dict], device: torch.device, max_len: 
 
 def train_one(head_name: str, seed: int, args, device: torch.device,
               train_items: list[dict], dev_items: list[dict], calib_items: list[dict],
-              tok, cfg: dict[str, Any]) -> dict[str, Any]:
+              tok, cfg: dict[str, Any], test_items: list[dict] | None = None) -> dict[str, Any]:
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
     np.random.seed(seed)
     random.seed(seed)
 
-    if head_name == "hybrid_q8":
+    if head_name in ("hybrid_q8", "hybrid_mlp", "hybrid_linear"):
         model, tok, cfg = build_q_laya_model(
-            args.stage_b_native_dir, seed, args.stage_a_dir, args.hybrid_gate_init)
+            args.stage_b_native_dir, seed, args.stage_a_dir, args.hybrid_gate_init,
+            head_name=head_name)
     else:
         model, tok, cfg = build_stage_b_model(args.base_model, head_name, seed, args.stage_a_dir)
     model = model.to(device)
@@ -230,6 +232,27 @@ def train_one(head_name: str, seed: int, args, device: torch.device,
     (run_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
                                           encoding="utf-8")
     torch.save({"dev_records": dev_records, "calib_records": calib_records}, run_dir / "records.pt")
+    if test_items is not None:
+        test_records = _evaluate(model, tok, test_items, device, max_len, head_max_len,
+                                 parallel, args.eval_batch_size)
+        case_ids, workflows = load_split_metadata(PROJECT_ROOT, "test")
+        test_raw = metrics_for_records(test_records, [1.0, 1.0, 1.0], workflows=workflows)
+        test_cal = metrics_for_records(test_records, temps, workflows=workflows)
+        records_path = run_dir / "eval_test_records.jsonl.gz"
+        write_per_item_records(records_path, test_records, case_ids, workflows,
+                               head_name, seed, "test")
+        test_out = {
+            "head": head_name, "seed": seed, "split": "test",
+            "items": len(test_items), "skipped": {},
+            "temperatures": temps, "records_file": records_path.name,
+            "raw": test_raw, "calibrated": test_cal,
+        }
+        (run_dir / "eval_test.json").write_text(
+            json.dumps(test_out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        summary["test_raw"] = test_raw
+        summary["test_calibrated"] = test_cal
+        (run_dir / "summary.json").write_text(
+            json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if args.save_model:
         cfg_out = dict(cfg)
         cfg_out["model_name"] = f"qvqc-laya-{head_name}-stageb-seed{seed}"
@@ -277,6 +300,7 @@ def main() -> None:
     ap.add_argument("--hybrid-gate-init", type=float, default=0.05)
     ap.add_argument("--data-dir", type=Path, default=PROJECT_ROOT / "data" / "typed_decisions_jsonl")
     ap.add_argument("--out-dir", type=Path, default=PROJECT_ROOT / "results" / "stage_b")
+    ap.add_argument("--eval-test", action="store_true", default=False)
     ap.add_argument("--save-model", action="store_true", default=True)
     ap.add_argument("--no-save-model", dest="save_model", action="store_false")
     args = ap.parse_args()
@@ -302,6 +326,7 @@ def main() -> None:
     train_items = read_items("train")
     dev_items = read_items("dev")
     calib_items = read_items("calib")
+    test_items = read_items("test") if args.eval_test else None
 
     models = [x.strip() for x in args.models.split(",") if x.strip()]
     seeds = [int(x) for x in args.seeds.split(",") if x.strip()]
@@ -309,7 +334,8 @@ def main() -> None:
     # comparison is available before spending time on the next seed.
     for seed in seeds:
         for head_name in models:
-            summary = train_one(head_name, seed, args, device, train_items, dev_items, calib_items, tok, cfg)
+            summary = train_one(head_name, seed, args, device, train_items, dev_items,
+                                calib_items, tok, cfg, test_items=test_items)
             print("DONE", head_name, seed, "macro", summary["dev_calibrated"]["macro_primary"], flush=True)
     print("STAGE_B_ALL_DONE", flush=True)
 
