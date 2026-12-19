@@ -6,3 +6,6 @@ checkpoints/
 *.safetensors
 *.pt
 *.pth
+
+!results_4090_30seed/
+!results_4090_30seed/**
