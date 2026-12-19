@@ -72,3 +72,8 @@ The matched controls are the same Stage-B residual protocol with the Q8 head rep
 parameter-matched MLP head under the same d->8 projection and (b) a linear residual head under
 the same projection. The same 30 seeds, data, Stage-A initialization, and Stage-B budget are
 used. Control comparisons are secondary/exploratory; they are not used to re-tune the Q8 model.
+
+
+## P0 follow-up (2026-12-20)
+
+A post-registration P0 follow-up was run: Native-continued (Native Stage-B + 4 extra epochs, no residual), final scalar-gate extraction, and gate-zero evaluation. Native-continued matches Hybrid Q8 (0.8085 vs 0.8080 MacroPrimary); mean final gate is 0.04945; gate-zero matches Hybrid Q8. This shows the original hybrid-vs-Native gain is a training-budget effect from the extra 4 Stage-B epochs, not Q8-specific evidence. The primary endpoint labels remain as declared, but the causal interpretation is corrected; see [P0_REPORT.md](../results_4090_30seed/P0_REPORT.md).
