@@ -1,24 +1,212 @@
-# Q-Laya
+<div align="center">
+  <h1>Q-Laya</h1>
+  <p><strong>A quantum-residual decision system built on Laya.</strong></p>
+  <p>Fast, non-autoregressive typed decisions (choice / score / noul) with an 8-qubit variational residual head.</p>
+  <p>
+    <a href="https://github.com/CPLASF2049/Q-laya"><img src="https://img.shields.io/badge/GitHub-Q--Laya-181717?logo=github&logoColor=white" alt="GitHub"></a>
+    <a href="https://huggingface.co/CPLASF2049/Q-Laya"><img src="https://img.shields.io/badge/Hugging%20Face-Q--Laya-FFD21E?logo=huggingface&logoColor=black" alt="Hugging Face"></a>
+    <a href="https://huggingface.co/convaiinnovations/laya"><img src="https://img.shields.io/badge/Base%20model-Laya-FFD21E?logo=huggingface&logoColor=black" alt="Base model"></a>
+    <a href="https://huggingface.co/datasets/LocalLLaMA/typed-decisions"><img src="https://img.shields.io/badge/Benchmark-typed--decisions-6B7280" alt="Dataset"></a>
+    <br>
+    <a href="results_4090_30seed/REPORT.md"><img src="https://img.shields.io/badge/Report-30--seed%20clean%20run-16A34A" alt="Report"></a>
+    <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
+    <img src="https://img.shields.io/badge/PyTorch-2.5.1-EE4C2C?logo=pytorch&logoColor=white" alt="PyTorch 2.5.1">
+    <img src="https://img.shields.io/badge/PennyLane-0.41.1-1F9D55" alt="PennyLane 0.41.1">
+  </p>
+</div>
 
-Q-Laya is a research project that adds a small trainable **quantum residual head** to [Laya](https://huggingface.co/convaiinnovations/laya), a 421M-parameter non-autoregressive "System 1" decision model. The practical goal is to improve Laya's typed decisions on the official `typed-decisions` benchmark under a controlled protocol while keeping the base model and interface intact.
+## System Overview
 
-Laya answers typed questions (`choice`, `score`, `noul`) in a single forward pass by scoring each candidate option from a `[MASK]` marker. Q-Laya keeps the entire original Laya path and adds a parallel residual:
+Q-Laya is a research system that extends [Laya](https://huggingface.co/convaiinnovations/laya), a 421M-parameter non-autoregressive "System 1" decision model, with a small trainable **quantum residual head**. The system keeps Laya's one-forward-pass interface and original Native decision path, then adds a parallel 8-qubit variational circuit whose output is blended into the Native score through a learned gate.
+
+The complete system consists of three parts:
+
+1. **Laya Backbone** — the pretrained Laya encoder, typed decision head, type embedding, and shared scorer trunk.
+2. **Q-Laya Residual Head (Q8-Ising)** — a shared `d → 8` projection, an 8-qubit / 4-layer data-reuploading circuit, a 36-feature Ising readout, and a scalar residual gate initialized to `0.05`.
+3. **Training and Evaluation Stack** — Stage-A frozen-trunk head training, Stage-B joint fine-tuning with Laya's RLCD objective, per-type temperature calibration, and paired 30-seed evaluation on the official `typed-decisions` benchmark.
+
+The final per-option score is:
 
 ```text
 score(x) = score_Native(x) + gate * f_Q8(z(x))
 ```
 
-- `score_Native` is the original full-dimensional final linear layer of Laya.
-- `f_Q8` is a shared `d -> 8` projection, an 8-qubit / 4-layer data-reuploading variational circuit, and a shared linear Ising readout.
-- `z(x)` is the shared Laya scorer-trunk representation; the gate is initialized to `0.05` so the residual branch starts with a nonzero gradient.
+where `z(x)` is the shared scorer-trunk representation, `score_Native` is Laya's original full-dimensional final linear layer, and `gate` is a trainable scalar. The Q8 circuit runs in the PyTorch/PennyLane state-vector simulator; this release does not require quantum hardware.
 
-Training is two-stage: **Stage A** fits the new head on frozen trunk features, then **Stage B** fine-tunes the encoder, decision head, scorer trunk, and residual together with Laya's RLCD objective. The baseline is a Native model trained with the same base checkpoint, same Stage-A initialization, same data, and same Stage-B budget, without the Q8 residual.
+## Highlights
 
-> **Status (2026-12-19)**: the clean RTX 4090 30-seed rerun is complete. Dev and the held-out test split were both evaluated; the test split was kept locked through training and model selection and evaluated after all 30 seeds finished. Full numbers, 95% CIs, p-values, and caveats are in [`results_4090_30seed/REPORT.md`](results_4090_30seed/REPORT.md).
+- **30-seed clean RTX 4090 rerun** on the official `typed-decisions` test split: Q-Laya hybrid improves MacroPrimary by **+2.60pp** over the same-protocol Native baseline (95% CI +1.61 to +3.59pp, paired p = 9e-6), and overall accuracy by **+3.00pp**; 29/30 seeds improve.
+- **All trained weights are released** on Hugging Face: base Laya, 30 hybrid Stage-B checkpoints, 30 Native Stage-B checkpoints, and 30 seeds of Stage-A heads for both Q8 and Native.
+- **Dev and test agree** (+2.61pp MacroPrimary on dev, +2.60pp on test), so the improvement is not a dev-selection artifact.
+- The result is a **hybrid-architecture result**, not a claim of quantum advantage: the clean run compares Native with `hybrid_q8` only.
 
-## Results at a glance
+## Quick Links
 
-All numbers below are from the clean 30-seed rerun, on the raw predictions. `MacroPrimary = mean(choice accuracy, score QWK, noul accuracy)`. Differences are paired by seed (Hybrid minus Native); intervals are two-sided 95% paired t intervals over 30 seeds.
+| Resource | Location |
+|---|---|
+| Code, data, results | [GitHub repository](https://github.com/CPLASF2049/Q-laya) |
+| All model weights | [Hugging Face: CPLASF2049/Q-Laya](https://huggingface.co/CPLASF2049/Q-Laya/tree/main) |
+| Base model | [`convaiinnovations/laya`](https://huggingface.co/convaiinnovations/laya), revision `e333cb7c823cd1787276228260f56d02fbf5180b` |
+| Benchmark data | [`LocalLLaMA/typed-decisions`](https://huggingface.co/datasets/LocalLLaMA/typed-decisions) |
+| Full report | [`results_4090_30seed/REPORT.md`](results_4090_30seed/REPORT.md) |
+| Weights and checkpoint layout | [`MODEL_AND_CHECKPOINTS.md`](MODEL_AND_CHECKPOINTS.md) |
+
+## Model Variants and Input Specifications
+
+### Released Model Variants
+
+All 30 checkpoints per arm use the fixed seed list `17,29,43,59,71,89,101,127,149,173,191,211,233,257,281,307,331,359,389,419,449,479,509,541,577,613,653,691,733,773`.
+
+| Variant | What it is | Hugging Face path |
+|---|---|---|
+| **Q-Laya Hybrid-Q8** | Final model: Native + `gate × Q8` residual, Stage-B fine-tuned | `checkpoints/hybrid_q8/seed_<seed>/checkpoint/` |
+| **Q-Laya Native** | Controlled same-protocol baseline, no Q8 residual | `checkpoints/native/seed_<seed>/checkpoint/` |
+| **Stage-A Q8 head** | Projection + Q8 VQC + Ising readout, trained on frozen trunk features | `stage_a/vqc_q8/seed_<seed>/` |
+| **Stage-A Native head** | Full-dimensional final-linear head on frozen trunk features | `stage_a/native/seed_<seed>/` |
+| **Laya base** | Upstream base checkpoint used to initialize Stage B | `base_model/` |
+
+The Hugging Face repository contains 61 `model.safetensors` files (1 base + 30 hybrid + 30 Native) together with the Stage-A head files; total payload is about 48 GB.
+
+### Input and Output Specifications
+
+| Category | Specification |
+|---|---|
+| Input | A state string plus typed questions (`choice`, `score`, `noul`) |
+| Decision primitives | Categorical choice, ordinal score, binary yes/no (`noul`) |
+| Output | Per-option scores; typed decision (`choice` / `score` / `noul`) |
+| Evaluation metric | `MacroPrimary = mean(choice accuracy, score QWK, noul accuracy)`; overall accuracy; per-type and calibration metrics |
+| Sequence limits | `max_len = 512`, `head_max_len = 192` tokens (from the Laya base config) |
+| Language | English (inherited from the base Laya checkpoint) |
+| Evaluated workflows | Invoice processing, security incidents, customer service, agent-trace observability |
+| Parameters | Laya backbone ≈ 421M; Q8 head 8,364 parameters; scalar residual gate +1 |
+| Runtime | PyTorch 2.5.1, CUDA 12.4, PennyLane 0.41.1; state-vector circuit simulation |
+
+## Model Architecture
+
+```mermaid
+flowchart LR
+    A["State text + typed questions<br/>(choice / score / noul)"] --> B["Laya encoder<br/>(ModernBERT-large, 421M)"]
+    B --> C["Typed decision head + type embedding"]
+    C --> D["Shared scorer trunk<br/>z(x)"]
+    D --> E["Native final linear<br/>score_Native(x)"]
+    D --> F["Shared d → 8 projection"]
+    F --> G["Q8-Ising VQC<br/>8 qubits × 4 layers<br/>RY/RZ re-uploading · brick-wall + ring CNOT"]
+    G --> H["36 Ising features<br/>8 one-body + 28 two-body Z terms"]
+    H --> I["Shared linear readout"]
+    I --> J["gate × residual"]
+    E --> K["Per-option score"]
+    J --> K
+    K --> L["Typed decision<br/>choice / score / noul"]
+```
+
+### Laya Backbone
+
+Q-Laya starts from the official Laya checkpoint. Laya encodes the state and question, attends over option markers, and scores each candidate option from the final scorer linear layer. Both the Native score and the Q8 residual read the same scorer-trunk representation, so the residual branch adds no extra encoder pass.
+
+### Q8-Ising Residual Head
+
+- **Shared projection** `d → 8` with `tanh` angle scaling (`π/2`).
+- **Variational circuit** with 8 qubits and 4 data-reuploading layers; every qubit gets trainable `RY(a·x+b)` and `RZ(c·x+d)` rotations per layer.
+- **Entanglement**: brick-wall CNOTs in the first three layers and a full ring CNOT in the last layer.
+- **Measurement features**: all 8 one-body `<Z_i>` expectations and 28 two-body `<Z_i Z_j>` expectations (36 features total), contracted from the full computational-basis probability vector.
+- **Readout**: shared linear Ising readout to one logit per candidate option.
+- **Gate**: scalar `gate` initialized to `0.05`; Stage B starts from the matching-seed Stage-B Native checkpoint, keeping the Q8 branch differentiable while preserving Native behavior at initialization.
+
+### Training Pipeline
+
+**Stage A** trains the new head on frozen Laya trunk features (encoder, typed decision head, type embedding, and scorer trunk all frozen):
+
+- 20 epochs, batch size 63, type-balanced batches, RLCD loss, AdamW, cosine learning rate.
+- Produces per-seed Stage-A `vqc_q8` and `native` heads; the Native head is Laya's original final linear layer trained the same way.
+
+**Stage B** fine-tunes the full model:
+
+- Initializes from the same-seed Stage-A head and matching Native checkpoint (`hybrid_q8`); the Native baseline uses the same Stage-A Native head and the same data/budget without the residual.
+- 4 epochs, micro-batch 16 × gradient accumulation 4 (effective batch 64), AMP and gradient checkpointing; RLCD objective.
+- Per-type temperatures are fitted on the held-out calibration split for calibrated metrics; accuracy/QWK are temperature-invariant.
+
+The complete training/selection records, all per-epoch losses, and checkpoint paths are in the report and `results_4090_30seed/`.
+
+## Model Zoo and Weights
+
+All released weights have been uploaded to the Hugging Face model repository:
+
+**[CPLASF2049/Q-Laya](https://huggingface.co/CPLASF2049/Q-Laya/tree/main)**
+
+Browse the uploaded files: [Hugging Face tree](https://huggingface.co/CPLASF2049/Q-Laya/tree/main).
+
+Repository layout:
+
+```text
+Q-Laya/
+├── base_model/                               # base Laya (804 MB)
+├── checkpoints/
+│   ├── hybrid_q8/seed_<seed>/checkpoint/     # 30 final Q-Laya hybrids
+│   └── native/seed_<seed>/checkpoint/        # 30 same-protocol Native baselines
+└── stage_a/
+    ├── vqc_q8/seed_<seed>/                   # Stage-A Q8 heads (head.pt, records)
+    └── native/seed_<seed>/                   # Stage-A Native heads
+```
+
+Download everything with the Hugging Face CLI:
+
+```bash
+pip install -U "huggingface_hub[cli]"
+hf auth login   # if the repository requires access
+hf download CPLASF2049/Q-Laya --local-dir Q-Laya
+```
+
+Or download only the base model and one seed:
+
+```bash
+hf download CPLASF2049/Q-Laya \
+  --include "base_model/*" \
+            "checkpoints/hybrid_q8/seed_17/*" \
+            "checkpoints/native/seed_17/*" \
+            "stage_a/vqc_q8/seed_17/*" \
+            "stage_a/native/seed_17/*" \
+  --local-dir Q-Laya
+```
+
+See [`MODEL_AND_CHECKPOINTS.md`](MODEL_AND_CHECKPOINTS.md) for checkpoint sizes and access details.
+
+## Quick Start: Evaluate a Released Checkpoint
+
+The evaluation scripts use the same directory layout as the training pipeline. The commands below evaluate seed 17 from the Hugging Face download; replace `17` with any of the 30 seeds, and `--split dev` for dev evaluation.
+
+```bash
+# 0. environment
+pip install -r requirements_4090.txt
+export PYTHONPATH="$PWD"
+export LAYA_SOURCE="$PWD"
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
+
+# 1. rebuild the case-level JSONL splits from the included parquet data
+python src/prepare_typed.py
+
+# 2. arrange the downloaded weights in the result layout expected by the scripts
+mkdir -p eval_run/stage_b/native eval_run/stage_a/vqc_q8 eval_run/hybrid/hybrid_q8/seed_17
+cp -r Q-Laya/checkpoints/native/seed_17 eval_run/stage_b/native/seed_17
+cp -r Q-Laya/stage_a/vqc_q8/seed_17 eval_run/stage_a/vqc_q8/seed_17
+cp -r Q-Laya/checkpoints/hybrid_q8/seed_17/checkpoint eval_run/hybrid/hybrid_q8/seed_17/checkpoint
+cp results_4090_30seed/raw/hybrid/seed_17/summary.json eval_run/hybrid/hybrid_q8/seed_17/
+
+# 3. evaluate on the official test split
+python src/evaluate_q_laya_hybrid.py --seed 17 --split test \
+  --base-model Q-Laya/base_model \
+  --stage-a-dir eval_run/stage_a \
+  --stage-b-native-dir eval_run/stage_b \
+  --hybrid-dir eval_run/hybrid \
+  --data-dir data/typed_decisions_jsonl \
+  --device cuda
+```
+
+The evaluator writes `eval_test.json` under the hybrid seed directory, with raw and temperature-calibrated metrics for all five primary metrics, per-type NLL/Brier/ECE, score QWK/MAE/RPS, and the saved temperatures. For the Native baseline use `src/evaluate_stage_b.py --head native` with the same directories and the matching seed summary files (see the Reproduce section below).
+
+## Results
+
+All results below are from the clean 30-seed rerun on the raw predictions. Hybrid and Native are paired by seed; values are mean ± sample SD over 30 seeds; intervals are two-sided 95% paired t intervals.
 
 ### Test set (400 cases / 2,000 decisions)
 
@@ -30,7 +218,7 @@ All numbers below are from the clean 30-seed rerun, on the raw predictions. `Mac
 | Score QWK | 0.8385 ± 0.0358 | 0.7995 ± 0.0517 | **+3.90pp** (+2.48, +5.33) | 5e-6 |
 | Noul accuracy | 0.8403 ± 0.0184 | 0.8222 ± 0.0326 | **+1.81pp** (+0.74, +2.88) | 0.0017 |
 
-Hybrid improves **29/30** test seeds (the only exception is seed 509 at −0.20pp).
+Hybrid wins **29/30** test seeds (the only exception is seed 509 at −0.20pp).
 
 ### Dev set (100 cases / 500 decisions)
 
@@ -42,17 +230,17 @@ Hybrid improves **29/30** test seeds (the only exception is seed 509 at −0.20p
 | Score QWK | 0.8407 ± 0.0345 | 0.8030 ± 0.0431 | **+3.77pp** (+2.68, +4.86) | <1e-6 |
 | Noul accuracy | 0.8209 ± 0.0211 | 0.7958 ± 0.0325 | **+2.51pp** (+1.18, +3.85) | 0.0006 |
 
-Hybrid wins **28/30** dev seeds. Dev and test effect sizes are nearly identical, which argues against a dev-selection artifact.
+Hybrid wins **28/30** dev seeds. Full per-type NLL, Brier, ECE, score MAE/RPS, Stage-A, and training statistics are in [`results_4090_30seed/REPORT.md`](results_4090_30seed/REPORT.md).
 
 ### What improves and what does not
 
-- NLL, Brier, score MAE, and score RPS improve on both dev and test, as do all five primary metrics above.
-- **Calibration (ECE) is worse for the hybrid on `choice` and `score`**: on test, choice ECE 0.1359 vs 0.1254 (Native) and score ECE 0.1586 vs 0.1298; `noul` ECE is not significantly different. The hybrid is more accurate and better on proper scoring rules in these results, but its confidence is not better calibrated. Temperatures are fitted per type on the held-out calibration split, not on test.
-- Stage A context: with the trunk frozen, the Q8 head alone is clearly worse than Native (dev MacroPrimary 0.2911 vs 0.3422), and the gain appears only in the jointly fine-tuned Stage-B hybrid.
+- All five primary metrics improve significantly on both dev and test; NLL, Brier, score MAE, and score RPS improve as well.
+- **Calibration is worse for Hybrid on `choice` and `score`** (test ECE: choice 0.1359 vs Native 0.1254; score 0.1586 vs 0.1298; `noul` ECE is not significantly different). The system is more accurate, but its confidence is not better calibrated; recalibrate before using confidence thresholds or abstention.
+- Stage A context: with the trunk frozen, the Q8 head alone is clearly worse than Native (dev MacroPrimary 0.2911 vs 0.3422); the gain appears only in the jointly fine-tuned Stage-B hybrid.
 
-## Comparison with the official Laya checkpoint
+### Comparison with the official Laya checkpoint
 
-The official fine-tuned checkpoint `convaiinnovations/laya-typed-decisions` reports the following on the same 400-case / 2,000-decision test split: overall accuracy **0.766**, soft accuracy **0.471**, Brier **0.062**, ECE **0.213**, score MAE **0.242**; by type: choice accuracy 0.733, score accuracy 0.723, noul accuracy 0.857; by workflow: invoice processing 0.804, security incidents 0.766, customer service 0.764, agent-trace observability 0.730. It was fine-tuned on the benchmark's 1,200-case training split (6,000 decisions). The base, zero-shot Laya checkpoint scores 0.362 accuracy. Sources: [laya-ai.com model page](https://laya-ai.com/models/laya-typed-decisions) and the [PyPI `laya` benchmark table](https://pypi.org/project/laya/0.5.4/).
+The official fine-tuned checkpoint `convaiinnovations/laya-typed-decisions` reports overall accuracy **0.766**, soft accuracy **0.471**, Brier **0.062**, ECE **0.213**, and score MAE **0.242** on the same 400-case / 2,000-decision test split; it was fine-tuned on the benchmark's 1,200-case training split (6,000 decisions). The base zero-shot Laya checkpoint scores 0.362 accuracy. Sources: [laya-ai.com model page](https://laya-ai.com/models/laya-typed-decisions) and the [PyPI `laya` benchmark table](https://pypi.org/project/laya/0.5.4/).
 
 | Test metric | Official `laya-typed-decisions` | Q-Laya hybrid (30-seed mean) | Q-Laya Native (30-seed mean) |
 |---|---:|---:|---:|
@@ -64,67 +252,21 @@ The official fine-tuned checkpoint `convaiinnovations/laya-typed-decisions` repo
 | Soft accuracy | 0.471 | not reported | not reported |
 | Score QWK / MacroPrimary | QWK not published | 0.8385 / 0.8080 | 0.7995 / 0.7820 |
 
-Reading this comparison:
+- At the official headline metric, **overall accuracy, Q-Laya hybrid is at parity** (0.7669 vs 0.766); the 30-seed mean's 95% interval ([0.7585, 0.7753]) contains 0.766. Do not compare MacroPrimary 0.8080 directly to accuracy 0.766.
+- **Our "Native" is a same-protocol re-training from the base Laya checkpoint, not the official fine-tuned checkpoint.** The main hybrid-vs-Native result is a controlled comparison against that re-training.
+- Q-Laya uses 5,000 training decisions (1,000 cases) plus 500 dev and 500 calibration decisions; the official checkpoint used all 6,000 training decisions. The same-harness evaluation of the official checkpoint needed for a metric-by-metric comparison is not part of this release.
 
-- **At the official headline metric, overall accuracy, the hybrid is at parity** (0.7669 vs 0.766); the 30-seed mean's 95% interval ([0.7585, 0.7753]) contains 0.766. This is not a demonstrated improvement over the official fine-tuned checkpoint.
-- The `MacroPrimary` column is **not** comparable to official accuracy 0.766: `MacroPrimary` includes score QWK, whereas the official headline is overall accuracy. Do not put 0.8080 next to 0.766.
-- The gains in secondary metrics (score MAE, and, in our numbers, Brier/ECE) look favorable, but the official and Q-Laya evaluations come from different harnesses. A same-code, same-split evaluation of the official checkpoint is needed before making calibration or proper-score comparisons; upstream itself notes calibration caveats for the official checkpoint.
-- Q-Laya used **5,000 training decisions** (1,000 cases) plus 500 dev and 500 calibration decisions split from the same 1,200-case official training split; the official checkpoint was fine-tuned on all 6,000 training decisions. A same-budget superiority claim would require training Q-Laya on the full 6,000 decisions and re-evaluating.
-- The "Native" columns above are our **same-protocol re-training** of Laya, not the official fine-tuned checkpoint. This is the controlled baseline used in the main hybrid-vs-Native tables.
+## Scope and Limitations
 
-## What this project does and does not claim
+- **Not a quantum-advantage claim.** The VQC is classically simulated; the clean run has no matched classical residual (MLP/linear) hybrid control, so the observed improvement belongs to the residual-hybrid architecture rather than specifically to the quantum circuit.
+- **Not a demonstrated win over the official checkpoint** on its headline accuracy (parity under the current protocol).
+- **Calibration**: ECE is worse than Native for choice and score; report and handle this before using probabilities for routing, abstention, or thresholds.
+- **Evaluation uncertainty**: the test split has 400 cases / 2,000 decisions. Seed-level intervals quantify seed variation, not test-set sampling uncertainty. Per-decision exports for case-level bootstrap and soft-accuracy/workflow breakdown are not yet included in the 30-seed artifacts.
+- **Data scope**: four typed-decisions workflows, English only. Generalization beyond these workflows is not established.
 
-Established by these results:
+## Reproduce Training
 
-- Under the same data, base checkpoint, and training budget, adding the Q8 residual improves the same-protocol Native model on all five primary metrics on both dev and test, consistently across 30 seeds.
-- The effect persists in the 27 seeds not used for the initial 3-seed pilot (test MacroPrimary +2.50pp for the new 27 seeds, 26/27 wins; pilot seeds +3.45pp), so it is not only a pilot-seed artifact.
-- The test split was not used for training or model selection; it was evaluated once after the 30-seed rerun.
-
-Not established / limitations:
-
-- **Not a quantum-advantage result.** The clean run compares Native with `hybrid_q8` only; there is no matched classical residual (MLP/linear) hybrid arm in this release, so the improvement should be attributed to the residual-hybrid architecture, not specifically to the quantum circuit.
-- Not a demonstrated win over the official fine-tuned checkpoint: overall accuracy is at parity under the current protocol.
-- Calibration does not improve (ECE, see above); probabilities should be recalibrated before thresholding or abstention use.
-- The test set has 400 cases / 2,000 decisions and is the single official test split. Seed-level 95% intervals quantify seed variation, not test-set sampling uncertainty. Per-decision test exports (for case-level bootstrap) and same-harness official-checkpoint evaluation are planned/ongoing.
-- Soft accuracy and workflow breakdown, which the official report includes, are not part of the current 30-seed artifacts.
-
-## Repository contents
-
-```text
-src/                     Q-Laya code
-  vqc.py                 SIR-VQC / Q8-Ising head and matched classical heads
-  integrated.py          Laya scorer-trunk + projection/VQC/MLP integration
-  train_stage_a.py       frozen-trunk head training
-  train_stage_b.py       full-model fine-tuning (Native, Q8-only, hybrid)
-  evaluate_q_laya_hybrid.py  evaluate saved Q-Laya hybrid checkpoints
-  evaluate_stage_b.py    evaluate Stage-B checkpoints
-  metrics.py             MacroPrimary and per-type metrics
-  prepare_typed.py       convert official parquet to case-level JSONL splits
-  extract_features.py    cache frozen trunk features for Stage A
-laya/                    Laya v0 source used by the project
-data/typed_decisions/    official train/test parquet files
-results_4090_30seed/     clean 30-seed rerun results (REPORT.md, CSVs, raw JSONs, logs)
-deploy_4090/             4090 smoke/30-seed launch and worker scripts
-tools/                   report builder and file-download helper
-requirements_4090.txt    Python environment for the clean rerun
-MODEL_AND_CHECKPOINTS.md base model and checkpoint storage notes
-LICENSE_Laya             Laya license (Apache 2.0)
-```
-
-Data splits (all case-level; no case appears in more than one split):
-
-| Split | Cases | Decisions | choice / score / noul | Use |
-|---|---:|---:|---|---|
-| train | 1,000 | 5,000 | 1,500 / 2,000 / 1,500 | Stage A/B training |
-| dev | 100 | 500 | 150 / 200 / 150 | model evaluation |
-| calib | 100 | 500 | 150 / 200 / 150 | per-type temperature fitting |
-| test | 400 | 2,000 | 600 / 800 / 600 | held-out final evaluation |
-
-The data comes from [`LocalLLaMA/typed-decisions`](https://huggingface.co/datasets/LocalLLaMA/typed-decisions), whose official train split has 1,200 cases (6,000 decisions) across four workflows: invoice processing, security incidents, customer service, and agent-trace observability. `prepare_typed.py` stratifies each workflow with 25 dev and 25 calibration cases, leaving 1,000 training cases; the test split is the official test split.
-
-## Reproduce
-
-The scripts come from the environment used for the RTX 4090 run and assume the repository is at `/root/autodl-tmp/QML-laya`; adjust `ROOT`, `PY`, and the base-model path for your machine. The base Laya model is not stored in this repository: download `convaiinnovations/laya` at revision `e333cb7c823cd1787276228260f56d02fbf5180b` (see [`MODEL_AND_CHECKPOINTS.md`](MODEL_AND_CHECKPOINTS.md)).
+The 30-seed clean run used an RTX 4090 and the environment in [`requirements_4090.txt`](requirements_4090.txt). The scripts in `deploy_4090/` assume the repository is at `/root/autodl-tmp/QML-laya`; adapt `ROOT`, `PY`, and the base-model path for your machine.
 
 ```bash
 export PYTHONPATH="$PWD"
@@ -134,54 +276,56 @@ export TRANSFORMERS_OFFLINE=1
 export TOKENIZERS_PARALLELISM=false
 export TORCH_COMPILE_DISABLE=1
 
-# 1. prepare case-level JSONL splits and cache frozen trunk features
+# data splits and frozen trunk features
 python src/prepare_typed.py
 python src/extract_features.py --splits train,dev,calib,test \
-  --model-dir /path/to/laya --batch-size 4 --device cuda
+  --model-dir Q-Laya/base_model --batch-size 4 --device cuda
 
-# 2. Stage A: train Native and Q8 heads on frozen trunk features
+# Stage A: Native and Q8 heads on frozen trunk features
 python src/train_stage_a.py --models vqc_q8,native --seeds 17 \
   --epochs 20 --batch-size 63 --device cuda --out-dir results/stage_a
 
-# 3. Stage B: same-protocol Native, then Q8 hybrid initialized from it
+# Stage B: same-protocol Native baseline
 python src/train_stage_b.py --models native --seeds 17 \
   --epochs 4 --micro-batch 16 --grad-accum 4 \
   --amp --gradient-checkpointing --save-model --device cuda \
-  --base-model /path/to/laya --out-dir results/stage_b
+  --base-model Q-Laya/base_model --out-dir results/stage_b
 
+# Stage B: Q8 hybrid initialized from that seed's Native checkpoint
 python src/train_stage_b.py --models hybrid_q8 --seeds 17 \
   --epochs 4 --micro-batch 16 --grad-accum 4 \
   --amp --gradient-checkpointing --save-model --device cuda \
-  --base-model /path/to/laya --stage-b-native-dir results/stage_b \
+  --base-model Q-Laya/base_model --stage-b-native-dir results/stage_b \
   --out-dir results/q_laya_hybrid
-
-# 4. evaluate saved checkpoints on dev/test
-python src/evaluate_q_laya_hybrid.py --seed 17 --split test \
-  --base-model /path/to/laya --stage-a-dir results/stage_a \
-  --stage-b-native-dir results/stage_b --hybrid-dir results/q_laya_hybrid \
-  --data-dir data/typed_decisions_jsonl --device cuda
-
-python src/evaluate_stage_b.py --head native --seed 17 --split test \
-  --base-model /path/to/laya --stage-a-dir results/stage_a \
-  --stage-b-dir results/stage_b --data-dir data/typed_decisions_jsonl \
-  --device cuda
 ```
 
-To rerun all 30 seeds, use the seed list `17,29,43,59,71,89,101,127,149,173,191,211,233,257,281,307,331,359,389,419,449,479,509,541,577,613,653,691,733,773` and the worker script [`deploy_4090/worker_30seeds_4090.sh`](deploy_4090/worker_30seeds_4090.sh); [`deploy_4090/smoke_test_4090.sh`](deploy_4090/smoke_test_4090.sh) runs a short end-to-end check. In this release `results_4090_30seed/` contains the exact exported summaries from that run; the full report is [`results_4090_30seed/REPORT.md`](results_4090_30seed/REPORT.md).
+For all 30 seeds, use the seed list above with [`deploy_4090/worker_30seeds_4090.sh`](deploy_4090/worker_30seeds_4090.sh); [`deploy_4090/smoke_test_4090.sh`](deploy_4090/smoke_test_4090.sh) runs a short end-to-end check. The exact exported results from the clean run are in [`results_4090_30seed/`](results_4090_30seed/).
 
-## Model weights and checkpoints
+## Repository Contents
 
-The base Laya checkpoint and all 30 hybrid + 30 Native Stage-B checkpoints are hosted in the **private Hugging Face repository**:
+```text
+src/                           Q-Laya training/evaluation/metrics code
+  vqc.py                       SIR-VQC / Q8-Ising and matched classical heads
+  integrated.py                Laya scorer-trunk + projection/VQC/MLP integration
+  train_stage_a.py             frozen-trunk head training
+  train_stage_b.py             full-model fine-tuning (Native, Q8-only, hybrid)
+  evaluate_q_laya_hybrid.py    evaluate saved Q-Laya hybrid checkpoints
+  evaluate_stage_b.py          evaluate Stage-B checkpoints
+  metrics.py                   MacroPrimary and per-type metrics
+  prepare_typed.py             build case-level JSONL splits
+  extract_features.py          cache frozen trunk features for Stage A
+laya/                          Laya v0 source used by the project
+data/typed_decisions/          official train/test parquet files
+results_4090_30seed/           clean 30-seed rerun: REPORT.md, all metric CSVs, raw JSONs, logs
+deploy_4090/                   4090 smoke/30-seed launch and worker scripts
+tools/                         report builder and file-download helper
+requirements_4090.txt          Python environment for the clean run
+MODEL_AND_CHECKPOINTS.md       base model and checkpoint storage notes
+LICENSE_Laya                   Laya license (Apache 2.0)
+```
 
-- https://huggingface.co/CPLASF2049/Q-Laya
-  - `base_model/` — base Laya model
-  - `checkpoints/hybrid_q8/seed_<seed>/checkpoint/` — 30 hybrid Stage-B checkpoints
-  - `checkpoints/native/seed_<seed>/checkpoint/` — 30 native Stage-B checkpoints
-  - `stage_a/vqc_q8/seed_<seed>/` and `stage_a/native/seed_<seed>/` — Stage-A heads
-  - 61 `model.safetensors` files (base + 30 hybrid + 30 native), about 48 GB total
+Data splits are case-level and disjoint: train 1,000 cases / 5,000 decisions, dev 100 / 500, calibration 100 / 500, test 400 / 2,000. The four workflows are invoice processing, security incidents, customer service, and agent-trace observability. See [`src/prepare_typed.py`](src/prepare_typed.py) for the fixed split seed and stratification.
 
-This GitHub repository keeps code, data, all metrics, raw summaries and reports only. [`MODEL_AND_CHECKPOINTS.md`](MODEL_AND_CHECKPOINTS.md) records the base-model reference and HF layout, and [`results_4090_30seed/checkpoint_manifest.csv`](results_4090_30seed/checkpoint_manifest.csv) lists the original RTX 4090 paths and sizes.
+## License and Contact
 
-## License
-
-The Laya source is distributed under Apache 2.0; see [`LICENSE_Laya`](LICENSE_Laya). The benchmark data is from `LocalLLaMA/typed-decisions`; use of the data is subject to its upstream terms.
+The Laya source is distributed under Apache 2.0; see [`LICENSE_Laya`](LICENSE_Laya). The benchmark data is from `LocalLLaMA/typed-decisions`; use of the data is subject to its upstream terms. For questions or issues, open an issue on the [GitHub repository](https://github.com/CPLASF2049/Q-laya) or start a discussion on the [Hugging Face model repository](https://huggingface.co/CPLASF2049/Q-Laya).

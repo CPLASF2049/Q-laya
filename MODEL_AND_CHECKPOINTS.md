@@ -2,9 +2,9 @@
 
 ## Hosting
 
-All model weights are hosted in the **private Hugging Face repository**:
+All model weights are hosted in the Hugging Face repository:
 
-https://huggingface.co/CPLASF2049/Q-Laya
+https://huggingface.co/CPLASF2049/Q-Laya/tree/main
 
 ## Contents of the HF repository
 
@@ -14,7 +14,7 @@ https://huggingface.co/CPLASF2049/Q-Laya
 - `stage_a/vqc_q8/seed_<seed>/` and `stage_a/native/seed_<seed>/` — Stage-A heads
 - 61 `model.safetensors` files total (base model + 30 hybrid + 30 native); about 48 GB
 
-The HF repository is private; access requires the owner's Hugging Face account or an authorized token.
+If the repository requires authentication, run `hf auth login` (or pass a Hugging Face token) before downloading.
 
 ## GitHub contents
 
