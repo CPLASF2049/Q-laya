@@ -130,9 +130,12 @@ calibrated. This is an exploratory calibration result, not a primary endpoint.
 
 ## Matched controls
 
-The matched Stage-B hybrid MLP and hybrid linear residual controls are the
-same Native + residual protocol with the Q8 head replaced by the matched
-MLP(8->8->11->5->1 with the same d->8 projection and gate) or the low-rank
-linear residual. Their Stage-A heads and Stage-B runs are being added in this
-supplement; the control rows are not included in the table above yet. They are
-secondary/exploratory and do not change the primary hybrid-vs-Native endpoints.
+The matched Stage-B hybrid MLP and hybrid linear residual controls use the same
+Native + residual protocol with the Q8 head replaced by the matched
+MLP(8->8->11->5->1 with the same d->8 projection and gate; total 421,302,193
+parameters) or the low-rank linear residual (total 421,302,037 parameters).
+The 30-seed Stage-A MLP/linear heads are complete and the 60 Stage-B
+MLP/linear runs are running; the code path passed a one-batch smoke test that
+also saved per-item test records. Their control rows are not included in the
+table above yet. They are secondary/exploratory and do not change the primary
+hybrid-vs-Native endpoints.

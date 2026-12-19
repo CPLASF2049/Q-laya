@@ -28,6 +28,7 @@ METRICS = [
     "workflow_invoice_processing_accuracy", "workflow_security_incidents_accuracy",
 ]
 WORKFLOWS = ["agent_trace_observability", "customer_service", "invoice_processing", "security_incidents"]
+CONTROL_MODELS = ["hybrid_mlp", "hybrid_linear"]
 
 
 def _softmax(z: np.ndarray) -> np.ndarray:
@@ -246,16 +247,23 @@ def main() -> None:
     ap.add_argument("--B", type=int, default=2000)
     ap.add_argument("--config", choices=["raw", "cal"], default="cal")
     ap.add_argument("--official-refit", type=Path, default=None)
+    ap.add_argument("--include-controls", action="store_true", default=False)
     args = ap.parse_args()
     root = args.root
     out = args.out_dir
     out.mkdir(parents=True, exist_ok=True)
     # Load configurations from the eval JSONs (seeds use saved calibration; official uses refit).
     configs: dict[tuple[str, int | None], dict[str, Any]] = {}
-    for model in ["hybrid_q8", "native"]:
+    core_models = ["hybrid_q8", "native"]
+    models = core_models + (CONTROL_MODELS if args.include_controls else [])
+    for model in models:
         for seed in SEEDS:
-            run = (root / "results" / "q_laya_hybrid" / "hybrid_q8" / f"seed_{seed}") if model == "hybrid_q8" \
-                else (args.native_root / "results" / "stage_b" / "native" / f"seed_{seed}")
+            if model == "hybrid_q8":
+                run = root / "results" / "q_laya_hybrid" / "hybrid_q8" / f"seed_{seed}"
+            elif model == "native":
+                run = args.native_root / "results" / "stage_b" / "native" / f"seed_{seed}"
+            else:
+                run = root / "results" / "stage_b_controls" / model / f"seed_{seed}"
             meta = json.loads((run / "eval_test.json").read_text(encoding="utf-8"))
             config = {"temperatures": [1.0, 1.0, 1.0]} if args.config == "raw" else {"temperatures": meta["temperatures"]}
             configs[(model, seed)] = config
@@ -270,10 +278,14 @@ def main() -> None:
         configs[(name, None)] = config
     # Build stats and a common case draw.
     stats: dict[tuple[str, int | None], CaseStats] = {}
-    for model in ["hybrid_q8", "native"]:
+    for model in models:
         for seed in SEEDS:
-            run = (root / "results" / "q_laya_hybrid" / "hybrid_q8" / f"seed_{seed}") if model == "hybrid_q8" \
-                else (args.native_root / "results" / "stage_b" / "native" / f"seed_{seed}")
+            if model == "hybrid_q8":
+                run = root / "results" / "q_laya_hybrid" / "hybrid_q8" / f"seed_{seed}"
+            elif model == "native":
+                run = args.native_root / "results" / "stage_b" / "native" / f"seed_{seed}"
+            else:
+                run = root / "results" / "stage_b_controls" / model / f"seed_{seed}"
             stats[(model, seed)] = load_model(run / "eval_test_records.jsonl.gz", configs[(model, seed)])
     stats[("official", None)] = load_model(root / "results" / "official_laya" / "eval_test_records.jsonl.gz",
                                            configs[("official", None)])
@@ -296,7 +308,7 @@ def main() -> None:
     # 30-seed mean trajectories.
     mean_rows = []
     mean_draws: dict[str, np.ndarray] = {}
-    for model in ["hybrid_q8", "native"]:
+    for model in models:
         for metric in METRICS:
             arr = np.stack([draws[(model, s)][metric] for s in SEEDS], axis=0)
             mdraw = np.mean(arr, axis=0)
@@ -322,6 +334,20 @@ def main() -> None:
             pp, l, h = ci(d, float(points[("hybrid_q8", seed)][metric][0]) - float(points[("native", seed)][metric][0]))
             paired_rows.append({"comparison": "hybrid_q8-native", "seed": seed, "metric": metric, "point_mean_diff": pp, "ci_low": l, "ci_high": h})
     write_csv(out / f"paired_hybrid_native_{args.config}.csv", paired_rows)
+    if args.include_controls:
+        control_rows = []
+        for control in CONTROL_MODELS:
+            for metric in METRICS:
+                arr = np.stack([draws[("hybrid_q8", s)][metric] - draws[(control, s)][metric] for s in SEEDS], axis=0)
+                mdraw = np.mean(arr, axis=0)
+                mpoint = float(np.mean([float(points[("hybrid_q8", s)][metric][0]) - float(points[(control, s)][metric][0]) for s in SEEDS]))
+                p, lo, hi = ci(mdraw, mpoint)
+                control_rows.append({"comparison": f"hybrid_q8-{control}", "seed": "mean", "metric": metric, "point_mean_diff": p, "ci_low": lo, "ci_high": hi})
+                for seed in SEEDS:
+                    d = draws[("hybrid_q8", seed)][metric] - draws[(control, seed)][metric]
+                    pp, l, h = ci(d, float(points[("hybrid_q8", seed)][metric][0]) - float(points[(control, seed)][metric][0]))
+                    control_rows.append({"comparison": f"hybrid_q8-{control}", "seed": seed, "metric": metric, "point_mean_diff": pp, "ci_low": l, "ci_high": h})
+        write_csv(out / f"paired_controls_{args.config}.csv", control_rows)
     # Official paired comparisons, each seed, same W.
     official_rows = []
     for model in ["hybrid_q8", "native"]:
