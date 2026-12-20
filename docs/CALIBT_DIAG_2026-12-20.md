@@ -128,6 +128,26 @@ than assuming the global scalar is the right residual scale.
 - `pad_all` asserts target sums on active options; padded target slots are
   initialised to zero.
 
+## noul orientation / AUROC check
+
+Using cached base zero-shot logits for all `noul` decisions:
+
+| split | n | AUROC(logit[1]-logit[0], gold=true) | Pearson | raw accuracy | P(gold=true) |
+|---|---:|---:|---:|---:|---:|
+| train | 1500 | 0.4244 | -0.1398 | 0.4687 | 0.4873 |
+| dev | 150 | 0.3034 | -0.3465 | 0.4000 | 0.5267 |
+| combined | 1650 | 0.4133 | -0.1557 | 0.4624 | 0.4909 |
+
+The mean target mass is `false=0.534` / `true=0.466` on train and
+`false=0.511` / `true=0.489` on dev; target examples are soft normalized
+probabilities. The label order is confirmed by the Laya source:
+`target_from_gold` returns `[P(false), P(true)]` and `render_options` uses the
+same `[false, true]` order; feature extraction calls `encode_item` with the
+canonical `option_order=None`. Therefore the `noul` cache is not label-flipped.
+The base zero-shot `noul` logits are weak and slightly anti-informative, and
+flattening them (large T) improves NLL toward `log 2`; this is a real base-prior
+property, not an indexing error.
+
 ## Status
 
 Calibration masking and Nyström relative eigenvalue truncation are fixed and
