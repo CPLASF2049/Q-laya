@@ -105,9 +105,18 @@ class PEQSetResidualHead(nn.Module):
         self.qnode = qnode
 
     def forward(
-        self, ctx_x: torch.Tensor, opt_u0: torch.Tensor, opt_u1: torch.Tensor, mask: torch.Tensor
+        self,
+        ctx_x: torch.Tensor,
+        opt_u0: torch.Tensor,
+        opt_u1: torch.Tensor,
+        mask: torch.Tensor | None = None,
+        marker_mask: torch.Tensor | None = None,
     ) -> torch.Tensor:
         """Return [B, K_orig] option residual logits (padding entries zero)."""
+        if mask is None:
+            mask = marker_mask
+        if mask is None:
+            raise ValueError("mask or marker_mask is required")
         if opt_u0.size(-1) > self.max_k or opt_u1.size(-1) > self.max_k:
             raise ValueError("option width exceeds max_k")
         if opt_u0.size(-1) != opt_u1.size(-1) or mask.size(-1) != opt_u0.size(-1):
@@ -161,6 +170,13 @@ class PEQSetResidualHead(nn.Module):
             + self.w_pair * pair_mean
         )
         return (delta * m)[:, :k_orig]
+
+    def forward_marker_mask(
+        self, ctx_x: torch.Tensor, opt_u0: torch.Tensor, opt_u1: torch.Tensor,
+        marker_mask: torch.Tensor,
+    ) -> torch.Tensor:
+        """Laya ``marker_mask``-named entry point; padding is decoupled."""
+        return self.forward(ctx_x, opt_u0, opt_u1, marker_mask=marker_mask)
 
     def no_weight_decay_params(self) -> list[nn.Parameter]:
         names = {"meas_rx", "meas_ry"}

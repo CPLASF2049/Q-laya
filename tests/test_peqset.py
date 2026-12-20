@@ -63,8 +63,26 @@ def test_peqset_all_params_receive_gradients():
         assert param.grad.norm().item() > 1e-8, f"{name} gradient vanished"
 
 
+def test_marker_mask_interface():
+    head = PEQSetResidualHead(n_ctx=2, max_k=5, n_layers=2)
+    ctx, u0, u1 = _random_inputs(3, 3)
+    marker_mask = torch.tensor(
+        [[True, True, True], [True, True, False], [True, False, False]]
+    )
+    out = head.forward_marker_mask(ctx, u0, u1, marker_mask)
+    out_kw = head(ctx, u0, u1, marker_mask=marker_mask)
+    assert torch.allclose(out, out_kw, atol=1e-6, rtol=1e-6)
+    assert torch.allclose(out[marker_mask], head(ctx, u0, u1, marker_mask)[marker_mask])
+    # padded option values must not influence active outputs
+    u0_b = u0.clone(); u1_b = u1.clone()
+    u0_b[~marker_mask] = 123.0; u1_b[~marker_mask] = -456.0
+    out_b = head.forward_marker_mask(ctx, u0_b, u1_b, marker_mask)
+    assert torch.allclose(out, out_b, atol=1e-5, rtol=1e-5)
+
+
 if __name__ == "__main__":
     test_permutation_equivariance()
     test_padding_is_decoupled()
     test_peqset_all_params_receive_gradients()
+    test_marker_mask_interface()
     print("ALL PE-QSET GATE-0A CHECKS PASSED.")

@@ -46,6 +46,14 @@ def load_cache(path: Path, device: torch.device, need_native_init: bool = False)
         "case_id": raw["case_id"],
         "workflow": raw["workflow"],
     }
+    group_path = path.parent / "group_index.pt"
+    if group_path.exists():
+        groups = torch.load(group_path, map_location="cpu", weights_only=False).get(path.stem)
+        if groups is not None:
+            out["question_id"] = groups["question_id"]
+            out["case_group"] = groups["case_group"]
+            out["question_group"] = groups["question_group"]
+            out["group_index"] = groups["group_index"]
     if need_native_init:
         out["native_final_weight"] = raw["native_final_weight"]
         out["native_final_bias"] = raw["native_final_bias"]
