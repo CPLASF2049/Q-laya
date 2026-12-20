@@ -1,0 +1,20 @@
+{
+  "gate0b": {
+    "expected": 765,
+    "present": 765,
+    "missing": 0,
+    "missing_by_scenario": {},
+    "missing_by_model": {},
+    "bad_decision_count": [],
+    "n_bad_decision_count": 0
+  },
+  "gate0c": {
+    "expected": 3660,
+    "present": 3660,
+    "missing": 0,
+    "missing_by_scenario": {},
+    "missing_by_model": {},
+    "bad_decision_count": [],
+    "n_bad_decision_count": 0
+  }
+}

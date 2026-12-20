@@ -1,0 +1,16 @@
+{
+  "gate0b": {
+    "n_meta": 765,
+    "noul_base_at_100": 765,
+    "posthoc_noul_T_ge_99": 136,
+    "posthoc_choice_T_ge_99": 27,
+    "posthoc_score_T_ge_99": 0
+  },
+  "gate0c": {
+    "n_meta": 3660,
+    "noul_base_at_100": 3660,
+    "posthoc_noul_T_ge_99": 89,
+    "posthoc_choice_T_ge_99": 47,
+    "posthoc_score_T_ge_99": 0
+  }
+}
