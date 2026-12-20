@@ -1,0 +1,46 @@
+FOLD 0 T_base=3.7392 basis=(1024, 64)
+  r=8 done
+  r=16 done
+  r=32 done
+  r=64 done
+FOLD 1 T_base=3.7631 basis=(1024, 64)
+  r=8 done
+  r=16 done
+  r=32 done
+  r=64 done
+FOLD 2 T_base=3.8219 basis=(1024, 64)
+  r=8 done
+  r=16 done
+  r=32 done
+  r=64 done
+FOLD 3 T_base=3.7649 basis=(1024, 64)
+  r=8 done
+  r=16 done
+  r=32 done
+  r=64 done
+FOLD 4 T_base=3.9018 basis=(1024, 64)
+  r=8 done
+  r=16 done
+  r=32 done
+  r=64 done
+r8 pqk macro=0.3134 acc=0.3751 T=1.363
+r8 pqk_noent macro=0.3388 acc=0.3942 T=0.759
+r8 linear_phi macro=0.3084 acc=0.3662 T=11.507
+r8 rbf_raw macro=0.3648 acc=0.4225 T=3.066
+r8 rff_raw macro=0.3680 acc=0.4265 T=43.928
+r16 pqk macro=0.3418 acc=0.4029 T=0.630
+r16 pqk_noent macro=0.3695 acc=0.4229 T=0.482
+r16 linear_phi macro=0.3239 acc=0.3867 T=1.411
+r16 rbf_raw macro=0.3719 acc=0.4284 T=1.733
+r16 rff_raw macro=0.3834 acc=0.4380 T=23.777
+r32 pqk macro=0.3583 acc=0.4176 T=3.237
+r32 pqk_noent macro=0.3814 acc=0.4318 T=0.826
+r32 linear_phi macro=0.3569 acc=0.4158 T=32.959
+r32 rbf_raw macro=0.3715 acc=0.4276 T=1.682
+r32 rff_raw macro=0.3829 acc=0.4362 T=22.481
+r64 pqk macro=0.3683 acc=0.4258 T=1.349
+r64 pqk_noent macro=0.3803 acc=0.4331 T=2.072
+r64 linear_phi macro=0.3939 acc=0.4465 T=44.262
+r64 rbf_raw macro=0.3711 acc=0.4273 T=1.665
+r64 rff_raw macro=0.3856 acc=0.4380 T=11.848
+WROTE /root/autodl-tmp/QML-laya/results/gate0c

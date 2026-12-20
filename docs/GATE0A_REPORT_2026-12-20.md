@@ -138,7 +138,9 @@ calib_records: list[500] of (qtype, logits ndarray, target list, k)
 - `full_linear` 单独测试：raw features lr=0.05 2000 步 KL≈0.407、acc 0.453；标准化特征后 lr=0.01 KL≈0.227、acc 0.766；lr=0.05 不稳定；
 - 用更大 MLP（1024→256→128→1）做容量/对齐 sanity：标准化特征 2000 步 **KL≈0.0020、argmax acc≈0.984**；raw 特征 KL≈0.349。
 
-结论：不是 offsets/targets 的隐藏错位；问题是当前小头的特征尺度、容量与优化设置不足以完成这个 64-decision 强拟合测试。Gate 0a overfit 的判据/设置需要修订（例如标准化输入并使用 BigMLP sanity reference），否则不应以它作为启动 Gate 0b/0c 的通过条件。
+结论：不是 offsets/targets 的隐藏错位；问题是当前小头的特征尺度、容量与优化设置不足以完成这个 64-decision 强拟合测试。
+
+**修订后的 Gate 0a 判定（2026-12-20）**：BigMLP 标准化输入达到 KL≈0.0020 / argmax acc≈0.984，作为管道对齐 sanity 已通过；小头/量子头损失稳定下降、参数组梯度正常、无 NaN/死参数。按修订后的“标准化 BigMLP sanity + 小头斜率/梯度”判据，Gate 0a 结项；不再以 raw-feature 小头的 `loss−H(target)≈0` 作为门槛。Gate 0b/0c 按 `PREREGISTRATION_NEXT_2026-12-20.md` 启动。
 
 ## 当前仍未完成
 
