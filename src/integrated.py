@@ -178,6 +178,50 @@ class IntegratedHybridLinear(nn.Module):
             return native + self.gate * head
 
 
+class IntegratedHybridFullLinear(nn.Module):
+    """Native final-linear plus a full-dimensional (no projection) linear residual."""
+
+    def __init__(self, d: int, gate_init: float = 0.05):
+        super().__init__()
+        self.ln = nn.LayerNorm(d)
+        self.trunk = nn.Linear(d, d)
+        self.native = nn.Linear(d, 1)
+        self.readout = nn.Linear(d, 1)
+        self.gate = nn.Parameter(torch.full((1,), float(gate_init)))
+
+    def forward(self, markers: torch.Tensor) -> torch.Tensor:
+        with torch.autocast(device_type=markers.device.type, enabled=False):
+            m = markers.float()
+            z = F.gelu(self.trunk(self.ln(m)))
+            native = self.native(z)
+            head = self.readout(z)
+            return native + self.gate * head
+
+
+class IntegratedHybridFullMLP(nn.Module):
+    """Native final-linear plus a full-dimensional (no projection) MLP residual."""
+
+    def __init__(self, d: int, gate_init: float = 0.05, hidden1: int = 11, hidden2: int = 5):
+        super().__init__()
+        self.ln = nn.LayerNorm(d)
+        self.trunk = nn.Linear(d, d)
+        self.native = nn.Linear(d, 1)
+        self.mlp = nn.Sequential(
+            nn.Linear(d, hidden1), nn.GELU(),
+            nn.Linear(hidden1, hidden2), nn.GELU(),
+            nn.Linear(hidden2, 1),
+        )
+        self.gate = nn.Parameter(torch.full((1,), float(gate_init)))
+
+    def forward(self, markers: torch.Tensor) -> torch.Tensor:
+        with torch.autocast(device_type=markers.device.type, enabled=False):
+            m = markers.float()
+            z = F.gelu(self.trunk(self.ln(m)))
+            native = self.native(z)
+            head = self.mlp(z)
+            return native + self.gate * head
+
+
 def _copy_trunk(integrated: nn.Module, old_scorer: nn.Sequential) -> None:
     integrated.ln.load_state_dict(old_scorer[0].state_dict())
     integrated.trunk.load_state_dict(old_scorer[1].state_dict())
@@ -262,6 +306,12 @@ def build_q_laya_model(stage_b_native_dir: Path, seed: int, stage_a_dir: Path,
     elif head_name == "hybrid_linear":
         hybrid = IntegratedHybridLinear(d=d, gate_init=gate_init)
         stage_head = "linear_q8"
+    elif head_name == "hybrid_full_linear":
+        hybrid = IntegratedHybridFullLinear(d=d, gate_init=gate_init)
+        stage_head = "full_linear"
+    elif head_name == "hybrid_full_mlp":
+        hybrid = IntegratedHybridFullMLP(d=d, gate_init=gate_init)
+        stage_head = "full_mlp"
     else:
         raise ValueError(f"unsupported hybrid head: {head_name}")
     _copy_trunk(hybrid, old_scorer)

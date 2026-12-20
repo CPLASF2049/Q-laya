@@ -25,6 +25,14 @@
 > evidence for Q8 or a residual-hybrid-specific gain. See
 > [`results_4090_30seed/P0_REPORT.md`](results_4090_30seed/P0_REPORT.md).
 
+> **P1 full-dimensional controls (2026-12-20):** Hybrid full linear (d=1024)
+> reaches MacroPrimary **0.8109** / overall **0.7703**, slightly above Hybrid Q8
+> (0.8080 / 0.7669; Q8 - full linear -0.29pp / -0.34pp) and above
+> Native-continued (+0.24pp). Hybrid full MLP is 0.8092 / 0.7689. The 8D
+> projection is a small bottleneck, but full-dimensional residual still gives
+> no Q8-specific advantage. Further structural ablations and P2 were stopped by
+> decision. See [`results_4090_30seed/P1_REPORT.md`](results_4090_30seed/P1_REPORT.md).
+
 ## System Overview
 
 Q-Laya is a research system that extends [Laya](https://huggingface.co/convaiinnovations/laya), a 421M-parameter non-autoregressive "System 1" decision model, with a small trainable **quantum residual head**. The system keeps Laya's one-forward-pass interface and original Native decision path, then adds a parallel 8-qubit variational circuit whose output is blended into the Native score through a learned gate.

@@ -134,3 +134,7 @@ The 30-seed Stage-B matched controls were completed. Hybrid Q8 MacroPrimary 0.80
 ## P0 follow-up (2026-12-20)
 
 Native-continued (Native + 4 extra Stage-B epochs, no residual) matches Hybrid Q8: MacroPrimary 0.8085 vs 0.8080, overall 0.7676 vs 0.7669; Q8 - Native-continued -0.06pp / -0.07pp. Gate-zero matches Hybrid Q8; mean final gate 0.04945. The original hybrid-vs-Native gain is a training-budget effect, not Q8-specific. See [P0_REPORT.md](P0_REPORT.md).
+
+## P1 full-dimensional residual controls (2026-12-20)
+
+Hybrid full linear test MacroPrimary 0.8109 / overall 0.7703; Hybrid full MLP 0.8092 / 0.7689; Hybrid Q8 0.8080 / 0.7669; Native-continued 0.8085 / 0.7676. Q8 - full linear -0.29pp / -0.34pp; full linear - Native-continued +0.24pp / +0.27pp. No Q8-specific advantage; structural ablations/external/P2 stopped. See [P1_REPORT.md](P1_REPORT.md).

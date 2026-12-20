@@ -34,6 +34,7 @@ from laya.train import (  # noqa: E402
     collate_items,
     encode_item,
     items_from_rows,
+    load_checkpoint,
     optimizer_updates,
     read_data,
     resolve_device,
@@ -96,7 +97,13 @@ def train_one(head_name: str, seed: int, args, device: torch.device,
     np.random.seed(seed)
     random.seed(seed)
 
-    if head_name in ("hybrid_q8", "hybrid_mlp", "hybrid_linear"):
+    if head_name == "native_continued":
+        ckpt = args.stage_b_native_dir / "native" / f"seed_{seed}" / "checkpoint"
+        if not ckpt.exists():
+            raise FileNotFoundError(ckpt)
+        model, tok, cfg = load_checkpoint(str(ckpt))
+    elif head_name in ("hybrid_q8", "hybrid_mlp", "hybrid_linear",
+                       "hybrid_full_linear", "hybrid_full_mlp"):
         model, tok, cfg = build_q_laya_model(
             args.stage_b_native_dir, seed, args.stage_a_dir, args.hybrid_gate_init,
             head_name=head_name)

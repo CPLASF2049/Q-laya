@@ -77,3 +77,8 @@ used. Control comparisons are secondary/exploratory; they are not used to re-tun
 ## P0 follow-up (2026-12-20)
 
 A post-registration P0 follow-up was run: Native-continued (Native Stage-B + 4 extra epochs, no residual), final scalar-gate extraction, and gate-zero evaluation. Native-continued matches Hybrid Q8 (0.8085 vs 0.8080 MacroPrimary); mean final gate is 0.04945; gate-zero matches Hybrid Q8. This shows the original hybrid-vs-Native gain is a training-budget effect from the extra 4 Stage-B epochs, not Q8-specific evidence. The primary endpoint labels remain as declared, but the causal interpretation is corrected; see [P0_REPORT.md](../results_4090_30seed/P0_REPORT.md).
+
+
+## P1 follow-up (2026-12-20)
+
+Full-dimensional (d=1024) linear/MLP residual controls were completed. Hybrid full linear reached MacroPrimary 0.8109 / overall 0.7703 vs Hybrid Q8 0.8080 / 0.7669; full MLP 0.8092 / 0.7689. The 8D projection is a small bottleneck but does not create a Q8-specific advantage. Structural ablations, external holdout and P2 were stopped by decision. See [P1_REPORT.md](../results_4090_30seed/P1_REPORT.md).

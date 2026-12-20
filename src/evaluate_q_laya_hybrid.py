@@ -38,6 +38,8 @@ def main() -> None:
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--max-items", type=int, default=0)
     ap.add_argument("--batch-size", type=int, default=16)
+    ap.add_argument("--gate-zero", action="store_true", default=False,
+                    help="Set the scalar residual gate to exactly zero before evaluation")
     args = ap.parse_args()
 
     run_dir = args.hybrid_dir / "hybrid_q8" / f"seed_{args.seed}"
@@ -49,6 +51,10 @@ def main() -> None:
     missing, unexpected = model.load_state_dict(state, strict=True)
     if missing or unexpected:
         raise RuntimeError(f"checkpoint mismatch: missing={missing}, unexpected={unexpected}")
+    if args.gate_zero:
+        if not hasattr(model.scorer, "gate"):
+            raise RuntimeError("hybrid model has no scalar gate")
+        model.scorer.gate.data.fill_(0.0)
     device = resolve_device(args.device)
     model.to(device).eval()
     max_len = int(cfg.get("max_len", 512))
@@ -66,7 +72,8 @@ def main() -> None:
     temps = summary["temperatures"]
     raw = metrics_for_records(records, [1.0, 1.0, 1.0], workflows=workflows)
     cal = metrics_for_records(records, temps, workflows=workflows)
-    records_path = run_dir / f"eval_{args.split}_records.jsonl.gz"
+    suffix = "_gate0" if args.gate_zero else ""
+    records_path = run_dir / f"eval_{args.split}{suffix}_records.jsonl.gz"
     write_per_item_records(records_path, records, case_ids, workflows,
                            args.head if hasattr(args, "head") else "hybrid_q8",
                            args.seed, args.split)
@@ -75,9 +82,10 @@ def main() -> None:
         "items": len(items), "skipped": skipped,
         "temperatures": temps,
         "records_file": records_path.name,
+        "gate_zero": bool(args.gate_zero),
         "raw": raw, "calibrated": cal,
     }
-    out_path = run_dir / f"eval_{args.split}.json"
+    out_path = run_dir / f"eval_{args.split}{suffix}.json"
     out_path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False), flush=True)
     print("WROTE", out_path, flush=True)

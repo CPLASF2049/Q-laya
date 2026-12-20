@@ -181,3 +181,7 @@ per-decision test records, summaries and case-bootstrap outputs are in
 ## P0 follow-up (2026-12-20): training budget and gate controls
 
 A 30-seed Native-continued control (Native Stage-B + 4 more epochs, no residual) gives test MacroPrimary **0.8085** / overall **0.7676**, matching Hybrid Q8 (0.8080 / 0.7669; Q8 - Native-continued -0.06pp / -0.07pp, CIs include zero). Native-continued - Native is +2.65pp / +3.07pp. The gate-zero control (Q8 residual closed) also matches Hybrid Q8; mean final gate is **0.04945** (min 0.04865, max 0.05090; initialization 0.05). Thus the original +2.60pp / +3.00pp hybrid-vs-Native gain is an extra-4-Stage-B-epoch training-budget effect, not evidence for a Q8 or residual-hybrid-specific gain. See [P0_REPORT.md](P0_REPORT.md).
+
+## P1 full-dimensional residual controls (2026-12-20)
+
+Hybrid full linear (d=1024) test MacroPrimary **0.8109** / overall **0.7703**; Hybrid full MLP 0.8092 / 0.7689; Hybrid Q8 0.8080 / 0.7669; Native-continued 0.8085 / 0.7676. Q8 - full linear -0.29pp / -0.34pp (CI excludes zero); full linear - Native-continued +0.24pp / +0.27pp. The 8D projection is a small bottleneck, but full-dimensional controls still show no Q8-specific advantage. Structural ablations/external/P2 were stopped. See [P1_REPORT.md](P1_REPORT.md).
