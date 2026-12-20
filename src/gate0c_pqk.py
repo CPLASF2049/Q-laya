@@ -129,6 +129,7 @@ def main():
                     "case_id": case_id_all[int(i)], "workflow": wf_all[int(i)],
                     "qtype": int(qtype_all[int(i)]), "k": ki,
                     "target": tva[j, :ki].detach().cpu().tolist(),
+                    "logits_raw": raw_va[j, :ki].detach().cpu().tolist(),
                     "logits": cal[j, :ki].detach().cpu().tolist(),
                 }
             temps[(r, name)].append(T)

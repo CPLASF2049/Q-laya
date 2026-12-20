@@ -44,6 +44,7 @@ def fit_nystrom_group_kernel_residual(
     n_landmarks: int = 1000,
     seed: int = 17,
     max_iter: int = 50,
+    rel_eig: float = 1e-6,
 ):
     """Fit a convex Nyström kernel residual on a group-masked softmax loss.
 
@@ -66,7 +67,13 @@ def fit_nystrom_group_kernel_residual(
     landmarks = valid_feats[torch.randperm(valid_feats.size(0), generator=g, device=phi_tr.device)[:m]]
     k_mm = torch.exp(-base_gamma * torch.cdist(landmarks, landmarks, p=2).pow(2))
     evals, evecs = torch.linalg.eigh(k_mm + 1e-6 * torch.eye(m, device=phi_tr.device))
-    inv_sqrt = evecs @ torch.diag(evals.clamp(min=1e-6).rsqrt()) @ evecs.T
+    # Relative truncation: do not invert near-null directions of a badly
+    # conditioned Nystrom Gram matrix.  Keep all eigenvalues when rel_eig=0.
+    if rel_eig > 0:
+        keep = evals >= rel_eig * evals.max()
+    else:
+        keep = torch.ones_like(evals, dtype=torch.bool)
+    inv_sqrt = evecs[:, keep] @ torch.diag(evals[keep].clamp_min(1e-12).rsqrt()) @ evecs[:, keep].T
 
     def featurize(phi_batch: torch.Tensor) -> torch.Tensor:
         n, k, d = phi_batch.shape

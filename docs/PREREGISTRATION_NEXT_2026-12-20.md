@@ -36,6 +36,11 @@ and is not a confirmatory holdout for this stage.
 - For final NLL/Brier_soft/score-RPS comparisons, fit the recalibration
   temperature on fold-train predictions and report both raw and recalibrated
   values; `MacroPrimary` / QWK are temperature-invariant.
+- Calibration implementation note (2026-12-20): temperature optimization must
+  mask padded options in `log_softmax`; an unmasked padding bug was found and
+  fixed. The current protocol uses a single global scalar per outer fold,
+  fitted on outer fold-train logits (not on outer fold-validation logits); it is
+  not per-qtype and is not a separate inner calibration split.
 - Primary screening metrics: recalibrated NLL, Brier_soft, score RPS,
   `MacroPrimary` and overall accuracy; report per-type and per-workflow
   breakdowns.
@@ -70,6 +75,9 @@ On fold-train-fitted orthogonal SVD subspaces `r = 8/16/32/64`:
 - every fitter uses **group-masked softmax CE + L2 (strictly convex)** with
   PyTorch L-BFGS (exact kernel) or Nyström; independent binary logistic
   regression/Ridge is not an acceptable substitute;
+- Nyström `K_mm` uses relative eigenvalue truncation (default
+  `eig >= 1e-6 * eig_max`; report `retained_rank / m` and compare `1e-5`
+  where useful) and the same training-set landmarks for all kernel methods;
 - all kernels use their training-fold distance median heuristic multiplied by
   the same relative gamma grid; choose `(gamma, lambda)` by inner CV on
   fold-train only;

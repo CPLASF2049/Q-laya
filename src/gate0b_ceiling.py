@@ -87,7 +87,8 @@ def fit_temp(logits, target, mask):
 
     def loss(logt):
         T = math.exp(float(logt))
-        lp = torch.log_softmax(logits / T, dim=-1)
+        z = (logits / T).masked_fill(~mask.bool(), -1e9)
+        lp = torch.log_softmax(z, dim=-1)
         return float((-(target * lp * mask).sum(dim=-1)).mean().item())
 
     res = minimize_scalar(loss, bounds=(-4.0, 4.0), method="bounded", options={"xatol": 1e-4})
