@@ -14,7 +14,8 @@ def group_masked_softmax_ce(
     """
     masked_logits = logits.masked_fill(~mask.bool(), -1e9)
     log_probs = F.log_softmax(masked_logits, dim=-1)
-    return -(target * log_probs * mask.to(logits.dtype)).sum(dim=-1).mean()
+    terms = torch.where(mask.bool(), target * log_probs, torch.zeros_like(log_probs))
+    return -terms.sum(dim=-1).mean()
 
 
 def median_gamma(feats: torch.Tensor, seed: int | None = None) -> float:

@@ -89,6 +89,45 @@ none is near the old upper bound.
   logits were already divided by `T_base`; the actual fitted fold `T_base`
   values are about `10.53–11.04` after the mask fix.
 
+## Native temperature sanity and per-qtype calibration
+
+Global Native on the outer folds: mean `T_base = 10.735` (range `10.526–11.037`);
+raw NLL `1.5643` -> calibrated NLL `1.2071`; raw logits mean `0.575`, std
+`1.178`, max abs `11.96`. Validation NLL(T) curve:
+
+| T | 1 | 4 | 10 | 15 | 25 |
+|---|---:|---:|---:|---:|---:|
+| val NLL | 1.5643 | 1.2199 | 1.2071 | 1.2075 | 1.2086 |
+
+The temperature is real and global-optimal around 10–11, but the three qtypes
+have very different calibrations:
+
+| qtype | T* (same mask fix) | raw NLL | global-T NLL | per-type-T NLL |
+|---|---:|---:|---:|---:|
+| choice | 8.635 | 1.8986 | 1.4521 | 1.4520 |
+| score | 3.566 | 1.5923 | 1.3932 | 1.3764 |
+| noul | 54.596 (upper bound) | 1.1927 | 0.7140 | 0.6965 |
+
+The `noul` per-type T hits the `e^4` upper bound; expanding the bound moves it
+to about `403.4`, and its validation NLL keeps decreasing toward `log 2 =
+0.693` (raw accuracy 0.4624). Thus the Native noul logits are effectively
+anti-informative/overconfident and flattening them is optimal for NLL. The
+global `T_base` is a compromise across these very different per-type optima.
+Raw / global-T / per-qtype-T should all be reported in the formal grid; the
+full-grid residual base should also be checked with per-type `T_base` rather
+than assuming the global scalar is the right residual scale.
+
+## Softmax mask audit
+
+- `fit_temp` now masks padded options and uses `torch.where` for the target
+  terms; `group_masked_softmax_ce` masks logits and uses `torch.where` for the
+  loss.
+- `metrics_for_records`, `case_bootstrap.py`, and `step0_zero_cost_diag.py`
+  slice every logit/target to `[:k]` before softmax.
+- `gate0a_overfit_smoke.py` uses `-1e4` padded logits and zero padded targets.
+- `pad_all` asserts target sums on active options; padded target slots are
+  initialised to zero.
+
 ## Status
 
 Calibration masking and Nyström relative eigenvalue truncation are fixed and
