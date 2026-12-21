@@ -3,6 +3,13 @@
 Date: 2026-12-21. 25% low-data split (250 cases), 3 seeds (17/29/43), 8 epochs,
 from Base Laya (Epoch 0), no old 400-case test.
 
+> **2026-12-21 19:30 update: the 10-seed 25% confirmation reverses the 3-seed
+> Fork A.** QW-Lite's 10-seed mean is 0.7226, below Native 0.7442 and
+> Classical-Diff 0.7428; QW-Lite loses by 2.16pp vs Native and 2.03pp vs
+> Classical-Diff (Holm p=0.003 for both). The 3-seed 0.7797 was not reproduced.
+> The paper direction must pivot to Fork B; the 10% and matched runs are still
+> running and have not been stopped. See Section 6.
+
 ## 1. Complete 2x3 factorial (same-loss comparisons)
 
 | Training loss | Native Macro / Raw NLL | QW-Lite (NoEnt) Macro / Raw NLL | Same-loss QW-Lite - Native |
@@ -96,7 +103,7 @@ after seed 17 because it was clearly noncompetitive: Macro 0.7110, Raw NLL
 0.9558, CaseEx 0.22, CaseAURC 0.5466. The aligned control at the same seed was
 0.7645 and QW-Lite was 0.7813. This does not change the fork decision.
 
-## 5. Hard fork decision
+## 5. 3-seed hard fork decision (provisional; superseded by Section 6)
 
 **Fork A by the pre-declared rule.** QW-Lite clearly beats both the requested
 1-parameter classical diffusion and the capacity-matched classical control;
@@ -126,6 +133,45 @@ script is written and dry-run verified (`scripts/step_b1_lowo.py`); the 10,000-
 resample paired bootstrap/Holm script is also written
 (`scripts/step_b1_confirm_bootstrap.py`). LOWO training has not started yet.
 
+## 6. 10-seed 25% confirmation update (2026-12-21 19:30)
+
+The first 10-seed arm (25% / 250 cases, 100 dev cases, 10,000 case-level paired
+bootstrap draws) has completed. All four requested arms are in; the separate
+5-scalar matched arm is still queued.
+
+| Arm (10 seeds) | Macro (95% CI) | Raw NLL | CaseEx | CaseAURC |
+|---|---:|---:|---:|---:|
+| Native | **0.7442** (0.6979, 0.7886) | **0.9058** | **0.2800** | **0.5297** |
+| Native + clamped joint | 0.7402 (0.6930, 0.7840) | 0.9053 | 0.2510 | 0.5597 |
+| Classical-Diff 1-param | 0.7428 (0.6967, 0.7858) | 0.9062 | 0.2580 | 0.5606 |
+| QW-Lite (NoEnt) | 0.7226 (0.6740, 0.7687) | 0.9153 | 0.2490 | 0.5553 |
+
+Paired QW-Lite differences (QW - baseline):
+
+- vs Native: Macro **-2.16pp** (95% CI -3.36 to -1.05; wins 3/10; Holm
+  p=0.003); NLL +0.0095 (Holm p=0.062); CaseEx -3.10pp (Holm p=0.061);
+  CaseAURC +0.0257 (Holm p=0.370).
+- vs Classical-Diff 1-param: Macro **-2.03pp** (CI -3.16 to -0.95; wins 3/10;
+  Holm p=0.003); NLL +0.0090 (Holm p=0.024); CaseEx -0.90pp (Holm p=1.0);
+  CaseAURC -0.0053 (Holm p=1.0).
+- vs Native+clamped: Macro **-1.76pp** (Holm p=0.061); NLL +0.0100
+  (Holm p=0.082); CaseEx -0.20pp (Holm p=1.0); CaseAURC -0.0043
+  (Holm p=1.0).
+
+QW-Lite's seed SD is 5.08pp on Macro (worst seed 59: 0.6053), versus Native SD
+3.28pp and Classical-Diff SD 4.01pp. The 3-seed QW-Lite mean 0.7797 was a
+high-variance draw; the 10-seed result is negative and less stable.
+The QW-Lite mixer is active in all 10 seeds (`t_param` 0.150-0.211,
+`alpha_topo` 1.085-1.151), so the negative result is not a dead-parameter
+artifact.
+
+**Fork verdict update:** 25% 10-seed triggers **Fork B**. The low-data
+"QW-Lite positive" is not confirmed; it is not merely that a classical topology
+control catches up, but that QW-Lite is below both Native and 1-param
+Classical-Diff on Macro and NLL. The 10% and matched runs remain active for
+completeness; they should not be used to resurrect a positive claim without a
+new, pre-specified analysis.
+
 ## Caveats
 
 - Only 3 seeds / 100 dev cases in this report; no significance claim.
@@ -143,4 +189,6 @@ Artifacts:
 - `step_b1_classicalmatched.json`, `step_b1_classicalmatched.log`
 - `step_b1_qwprobe.json`, `step_b1_qwprobe.log`
 - `step_b1_classicalraw_seed17.log` (partial literal-init check)
+- `step_b1_confirm_250.json`, `step_b1_confirm_250.log` (10-seed 25% raw)
+- `bootstrap_n250.json`, `bootstrap_n250.csv` (10k paired bootstrap)
 - Repro: `scripts/step_b1_case.py --classicaldiff|--classicalmatched|--classicalraw|--qwprobe|--confirm`

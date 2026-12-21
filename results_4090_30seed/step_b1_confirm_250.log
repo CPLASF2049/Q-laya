@@ -1,0 +1,465 @@
+selected cases 250 workflows {'agent_trace_observability': 63, 'customer_service': 63, 'invoice_processing': 62, 'security_incidents': 62}
+train items 1250 dev 500 calib 500
+EPOCH 1/8 loss=0.90311
+EPOCH 2/8 loss=0.77628
+EPOCH 3/8 loss=0.66349
+EPOCH 4/8 loss=0.68197
+EPOCH 5/8 loss=0.62768
+EPOCH 6/8 loss=0.63048
+EPOCH 7/8 loss=0.59070
+EPOCH 8/8 loss=0.64543
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:428: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([[np.pad(np.asarray(r[2]), (0, 5 - len(r[2]))) for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 17 native {"raw_macro": 0.7751769087523277, "raw_acc": 0.732, "raw_nll": 0.874238016522913, "raw_ece": 0.10628063489340074, "soft_nll": 0.8720058334420189, "soft_brier": 0.08083501279691487, "soft_rps": 0.023148547733282832, "hard_nll": 1.0385019206177368, "hard_ece": 0.04313463050658825, "hard_bias": 0.021404698967933622, "case_exact": 0.27000001072883606, "case_aurc": 0.5166525252910206}
+EPOCH 1/8 loss=1.74843
+EPOCH 2/8 loss=1.43057
+EPOCH 3/8 loss=1.41456
+EPOCH 4/8 loss=1.29430
+EPOCH 5/8 loss=1.23747
+EPOCH 6/8 loss=1.25160
+EPOCH 7/8 loss=1.24563
+EPOCH 8/8 loss=1.24175
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 17 native_clamped_joint {"raw_macro": 0.7676859574932049, "raw_acc": 0.726, "raw_nll": 0.881140905424962, "raw_ece": 0.0962082505349923, "soft_nll": 0.8766188002006785, "soft_brier": 0.08245788267519219, "soft_rps": 0.02598702232563147, "hard_nll": 1.0432857170791678, "hard_ece": 0.047821252243372483, "hard_bias": 0.02396828091144565, "case_exact": 0.25999999046325684, "case_aurc": 0.5147118286869321}
+EPOCH 1/8 loss=1.71096
+EPOCH 2/8 loss=1.44855
+EPOCH 3/8 loss=1.35976
+EPOCH 4/8 loss=1.31863
+EPOCH 5/8 loss=1.23226
+EPOCH 6/8 loss=1.20270
+EPOCH 7/8 loss=1.23176
+EPOCH 8/8 loss=1.21773
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 17 classical_diff_joint {"eps": -2.9784038066864014, "eps_eff": 0.049622178077697754}
+DONE v24 17 classical_diff_joint {"raw_macro": 0.777380091088531, "raw_acc": 0.726, "raw_nll": 0.8831479744606168, "raw_ece": 0.09752008584965308, "soft_nll": 0.8808226885851598, "soft_brier": 0.08571986767314393, "soft_rps": 0.02537270066977439, "hard_nll": 1.0338526363883858, "hard_ece": 0.04435544586934167, "hard_bias": 0.02817587804794308, "case_exact": 0.25, "case_aurc": 0.5912389309715546}
+EPOCH 1/8 loss=1.74581
+EPOCH 2/8 loss=1.47240
+EPOCH 3/8 loss=1.39969
+EPOCH 4/8 loss=1.28990
+EPOCH 5/8 loss=1.24804
+EPOCH 6/8 loss=1.23033
+EPOCH 7/8 loss=1.19163
+EPOCH 8/8 loss=1.27300
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 17 qcase_noent {"t_param": 0.15764378011226654, "alpha_topo": 1.0996344089508057, "log_tau": [0.0039637209847569466, -0.029404528439044952, 0.0674506276845932]}
+DONE v24 17 qcase_noent {"raw_macro": 0.7610307960368274, "raw_acc": 0.722, "raw_nll": 0.8765779590936318, "raw_ece": 0.09900231001736871, "soft_nll": 0.874099606091271, "soft_brier": 0.08163168240148311, "soft_rps": 0.02489170456471844, "hard_nll": 1.0280977414170789, "hard_ece": 0.043148663930250936, "hard_bias": 0.025980729162693006, "case_exact": 0.25, "case_aurc": 0.5539014184845645}
+EPOCH 1/8 loss=0.89731
+EPOCH 2/8 loss=0.75670
+EPOCH 3/8 loss=0.65969
+EPOCH 4/8 loss=0.69251
+EPOCH 5/8 loss=0.63350
+EPOCH 6/8 loss=0.61344
+EPOCH 7/8 loss=0.59916
+EPOCH 8/8 loss=0.65416
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 29 native {"raw_macro": 0.7431610203175049, "raw_acc": 0.708, "raw_nll": 0.9063356011416395, "raw_ece": 0.09049592025902785, "soft_nll": 0.9018580859573594, "soft_brier": 0.098333494941168, "soft_rps": 0.030954760911688695, "hard_nll": 1.0761565559099713, "hard_ece": 0.03706205078425274, "hard_bias": 0.03704051995277413, "case_exact": 0.2800000011920929, "case_aurc": 0.5016958658480076}
+EPOCH 1/8 loss=1.75039
+EPOCH 2/8 loss=1.50457
+EPOCH 3/8 loss=1.38198
+EPOCH 4/8 loss=1.37115
+EPOCH 5/8 loss=1.34806
+EPOCH 6/8 loss=1.22090
+EPOCH 7/8 loss=1.24655
+EPOCH 8/8 loss=1.27386
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 29 native_clamped_joint {"raw_macro": 0.7359531022460325, "raw_acc": 0.694, "raw_nll": 0.887804431269723, "raw_ece": 0.08037141317049472, "soft_nll": 0.8863989934061371, "soft_brier": 0.08871150277841386, "soft_rps": 0.02961496610697779, "hard_nll": 1.0702520792147034, "hard_ece": 0.0691577026284103, "hard_bias": 0.06815104597806931, "case_exact": 0.20000000298023224, "case_aurc": 0.6755382447385813}
+EPOCH 1/8 loss=1.67836
+EPOCH 2/8 loss=1.44900
+EPOCH 3/8 loss=1.40462
+EPOCH 4/8 loss=1.35918
+EPOCH 5/8 loss=1.28168
+EPOCH 6/8 loss=1.26613
+EPOCH 7/8 loss=1.29030
+EPOCH 8/8 loss=1.22079
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 29 classical_diff_joint {"eps": -2.9512369632720947, "eps_eff": 0.05095449090003967}
+DONE v24 29 classical_diff_joint {"raw_macro": 0.7536730529718844, "raw_acc": 0.71, "raw_nll": 0.8835914682301156, "raw_ece": 0.08489158353425288, "soft_nll": 0.8825867414629586, "soft_brier": 0.08871990993250838, "soft_rps": 0.024930289287327607, "hard_nll": 1.0374177912999085, "hard_ece": 0.053319853562290055, "hard_bias": 0.04531663894653326, "case_exact": 0.2800000011920929, "case_aurc": 0.5312061649979141}
+EPOCH 1/8 loss=1.73104
+EPOCH 2/8 loss=1.49495
+EPOCH 3/8 loss=1.39335
+EPOCH 4/8 loss=1.31529
+EPOCH 5/8 loss=1.27357
+EPOCH 6/8 loss=1.24156
+EPOCH 7/8 loss=1.29039
+EPOCH 8/8 loss=1.26382
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 29 qcase_noent {"t_param": 0.1503240168094635, "alpha_topo": 1.093815565109253, "log_tau": [0.00029996223747730255, -0.03375447541475296, 0.03058171272277832]}
+DONE v24 29 qcase_noent {"raw_macro": 0.7557489156431149, "raw_acc": 0.712, "raw_nll": 0.8880415171800662, "raw_ece": 0.08491674508972923, "soft_nll": 0.8853402041518558, "soft_brier": 0.08752101928317188, "soft_rps": 0.026059667866539966, "hard_nll": 1.0231418905643932, "hard_ece": 0.040798199670952794, "hard_bias": 0.026126246333122327, "case_exact": 0.25999999046325684, "case_aurc": 0.5167782549900376}
+EPOCH 1/8 loss=0.89292
+EPOCH 2/8 loss=0.72357
+EPOCH 3/8 loss=0.67692
+EPOCH 4/8 loss=0.65614
+EPOCH 5/8 loss=0.64175
+EPOCH 6/8 loss=0.61379
+EPOCH 7/8 loss=0.56632
+EPOCH 8/8 loss=0.69640
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 43 native {"raw_macro": 0.7565308278681658, "raw_acc": 0.716, "raw_nll": 0.8706336119311284, "raw_ece": 0.09541116659322509, "soft_nll": 0.8693143895641683, "soft_brier": 0.07912710159295759, "soft_rps": 0.02244814569004945, "hard_nll": 1.0264746556434412, "hard_ece": 0.05246922952853591, "hard_bias": 0.03335962975025175, "case_exact": 0.3199999928474426, "case_aurc": 0.4599231535982537}
+EPOCH 1/8 loss=1.75384
+EPOCH 2/8 loss=1.47980
+EPOCH 3/8 loss=1.41370
+EPOCH 4/8 loss=1.33476
+EPOCH 5/8 loss=1.28812
+EPOCH 6/8 loss=1.23274
+EPOCH 7/8 loss=1.23133
+EPOCH 8/8 loss=1.27617
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 43 native_clamped_joint {"raw_macro": 0.7544206429468909, "raw_acc": 0.714, "raw_nll": 0.8916830927410265, "raw_ece": 0.08596230975064392, "soft_nll": 0.8871206989908378, "soft_brier": 0.08895781312716622, "soft_rps": 0.02839151737686055, "hard_nll": 1.0237688755137309, "hard_ece": 0.037222007895913754, "hard_bias": 0.020341675162315442, "case_exact": 0.25999999046325684, "case_aurc": 0.566646652982947}
+EPOCH 1/8 loss=1.71248
+EPOCH 2/8 loss=1.46135
+EPOCH 3/8 loss=1.42017
+EPOCH 4/8 loss=1.36416
+EPOCH 5/8 loss=1.35169
+EPOCH 6/8 loss=1.24253
+EPOCH 7/8 loss=1.25371
+EPOCH 8/8 loss=1.30798
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 43 classical_diff_joint {"eps": -2.9456276893615723, "eps_eff": 0.05123389512300491}
+DONE v24 43 classical_diff_joint {"raw_macro": 0.7543924720317948, "raw_acc": 0.73, "raw_nll": 0.8936235109350441, "raw_ece": 0.11099212817213441, "soft_nll": 0.8929104100260852, "soft_brier": 0.0917498982126271, "soft_rps": 0.02890934863356307, "hard_nll": 1.003187255929654, "hard_ece": 0.047209425080816575, "hard_bias": -0.0071014648079872345, "case_exact": 0.3400000035762787, "case_aurc": 0.4869132388816924}
+EPOCH 1/8 loss=1.72978
+EPOCH 2/8 loss=1.48790
+EPOCH 3/8 loss=1.37870
+EPOCH 4/8 loss=1.32189
+EPOCH 5/8 loss=1.24630
+EPOCH 6/8 loss=1.21520
+EPOCH 7/8 loss=1.18908
+EPOCH 8/8 loss=1.21595
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 43 qcase_noent {"t_param": 0.15692462027072906, "alpha_topo": 1.089816927909851, "log_tau": [0.0015317165525630116, -0.028727516531944275, 0.05563849210739136]}
+DONE v24 43 qcase_noent {"raw_macro": 0.7483574437964676, "raw_acc": 0.71, "raw_nll": 0.8784735984041657, "raw_ece": 0.09176291986648652, "soft_nll": 0.8753633740237228, "soft_brier": 0.08414798991579604, "soft_rps": 0.024823576841568048, "hard_nll": 1.0362618492714564, "hard_ece": 0.0720296746558542, "hard_bias": 0.04526785761117935, "case_exact": 0.27000001072883606, "case_aurc": 0.510076212090525}
+EPOCH 1/8 loss=0.94917
+EPOCH 2/8 loss=0.87214
+EPOCH 3/8 loss=0.87056
+EPOCH 4/8 loss=0.77345
+EPOCH 5/8 loss=0.78323
+EPOCH 6/8 loss=0.79537
+EPOCH 7/8 loss=0.72117
+EPOCH 8/8 loss=0.77364
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 59 native {"raw_macro": 0.7096382278970786, "raw_acc": 0.676, "raw_nll": 0.9323441391302308, "raw_ece": 0.08082663250092767, "soft_nll": 0.9295920916069824, "soft_brier": 0.11669914776437966, "soft_rps": 0.04076374459098038, "hard_nll": 1.0218503520093694, "hard_ece": 0.0579910029774819, "hard_bias": 0.017147159874439155, "case_exact": 0.2800000011920929, "case_aurc": 0.5350249349302952}
+EPOCH 1/8 loss=1.77627
+EPOCH 2/8 loss=1.55382
+EPOCH 3/8 loss=1.47057
+EPOCH 4/8 loss=1.46256
+EPOCH 5/8 loss=1.40432
+EPOCH 6/8 loss=1.42747
+EPOCH 7/8 loss=1.40033
+EPOCH 8/8 loss=1.41436
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 59 native_clamped_joint {"raw_macro": 0.685237485823683, "raw_acc": 0.658, "raw_nll": 0.9366895526509565, "raw_ece": 0.08302123604220049, "soft_nll": 0.9333748653426125, "soft_brier": 0.12012490908107758, "soft_rps": 0.0422496190678245, "hard_nll": 1.074587211356652, "hard_ece": 0.05418870294168859, "hard_bias": 0.04344413155317306, "case_exact": 0.1899999976158142, "case_aurc": 0.5871592403733392}
+EPOCH 1/8 loss=1.76806
+EPOCH 2/8 loss=1.68036
+EPOCH 3/8 loss=1.62319
+EPOCH 4/8 loss=1.54272
+EPOCH 5/8 loss=1.52651
+EPOCH 6/8 loss=1.45139
+EPOCH 7/8 loss=1.47219
+EPOCH 8/8 loss=1.46092
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 59 classical_diff_joint {"eps": -2.8548073768615723, "eps_eff": 0.055970899760723114}
+DONE v24 59 classical_diff_joint {"raw_macro": 0.6601870924633072, "raw_acc": 0.622, "raw_nll": 1.0147248537525881, "raw_ece": 0.08062391300528896, "soft_nll": 1.005262906119453, "soft_brier": 0.15645979213979266, "soft_rps": 0.049486056591219206, "hard_nll": 1.0848578080592064, "hard_ece": 0.06492376015354356, "hard_bias": 0.03318614137172704, "case_exact": 0.1899999976158142, "case_aurc": 0.6360656418333758}
+EPOCH 1/8 loss=1.72158
+EPOCH 2/8 loss=1.53899
+EPOCH 3/8 loss=1.49620
+EPOCH 4/8 loss=1.49616
+EPOCH 5/8 loss=1.63936
+EPOCH 6/8 loss=1.70242
+EPOCH 7/8 loss=1.59903
+EPOCH 8/8 loss=1.63701
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 59 qcase_noent {"t_param": 0.1761828511953354, "alpha_topo": 1.118236780166626, "log_tau": [0.0031674588099122047, -0.03478258475661278, -0.04978036880493164]}
+DONE v24 59 qcase_noent {"raw_macro": 0.6052585962236585, "raw_acc": 0.586, "raw_nll": 1.041718033379054, "raw_ece": 0.04684001481850525, "soft_nll": 1.035292748122477, "soft_brier": 0.1710493875176162, "soft_rps": 0.055711100783704025, "hard_nll": 1.1193121882335237, "hard_ece": 0.0728876853955129, "hard_bias": 0.039117811918258694, "case_exact": 0.11999999731779099, "case_aurc": 0.7359988688840565}
+EPOCH 1/8 loss=0.88733
+EPOCH 2/8 loss=0.74644
+EPOCH 3/8 loss=0.71124
+EPOCH 4/8 loss=0.68436
+EPOCH 5/8 loss=0.66101
+EPOCH 6/8 loss=0.64235
+EPOCH 7/8 loss=0.62965
+EPOCH 8/8 loss=0.67699
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 71 native {"raw_macro": 0.7646852567931508, "raw_acc": 0.72, "raw_nll": 0.8887922614637216, "raw_ece": 0.09995772479675137, "soft_nll": 0.8861504131852591, "soft_brier": 0.08740701605744622, "soft_rps": 0.02556897406891522, "hard_nll": 1.0668477214628507, "hard_ece": 0.0444651998931376, "hard_bias": 0.038634945750236516, "case_exact": 0.27000001072883606, "case_aurc": 0.5403485602351609}
+EPOCH 1/8 loss=1.71734
+EPOCH 2/8 loss=1.48782
+EPOCH 3/8 loss=1.43207
+EPOCH 4/8 loss=1.32823
+EPOCH 5/8 loss=1.30936
+EPOCH 6/8 loss=1.22595
+EPOCH 7/8 loss=1.20903
+EPOCH 8/8 loss=1.25818
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 71 native_clamped_joint {"raw_macro": 0.7649704538809625, "raw_acc": 0.714, "raw_nll": 0.8803145739406025, "raw_ece": 0.08509298917345659, "soft_nll": 0.8776021605529779, "soft_brier": 0.0825168419605723, "soft_rps": 0.02441156861390733, "hard_nll": 1.064542003922906, "hard_ece": 0.06635151385689132, "hard_bias": 0.052592891931533825, "case_exact": 0.25, "case_aurc": 0.5420354164016128}
+EPOCH 1/8 loss=1.72761
+EPOCH 2/8 loss=1.46128
+EPOCH 3/8 loss=1.40803
+EPOCH 4/8 loss=1.29429
+EPOCH 5/8 loss=1.19821
+EPOCH 6/8 loss=1.21526
+EPOCH 7/8 loss=1.26082
+EPOCH 8/8 loss=1.24585
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 71 classical_diff_joint {"eps": -2.965989589691162, "eps_eff": 0.05022672191262245}
+DONE v24 71 classical_diff_joint {"raw_macro": 0.7361872292979973, "raw_acc": 0.69, "raw_nll": 0.894543062701154, "raw_ece": 0.08843482998460239, "soft_nll": 0.8923476003084168, "soft_brier": 0.09413073105714138, "soft_rps": 0.02800552108576012, "hard_nll": 1.0491146232258655, "hard_ece": 0.06913253675736102, "hard_bias": 0.05506131118536006, "case_exact": 0.23000000417232513, "case_aurc": 0.585734195002711}
+EPOCH 1/8 loss=1.76922
+EPOCH 2/8 loss=1.49501
+EPOCH 3/8 loss=1.41989
+EPOCH 4/8 loss=1.32486
+EPOCH 5/8 loss=1.28455
+EPOCH 6/8 loss=1.22299
+EPOCH 7/8 loss=1.18353
+EPOCH 8/8 loss=1.24318
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 71 qcase_noent {"t_param": 0.1525847613811493, "alpha_topo": 1.0953075885772705, "log_tau": [-0.023393645882606506, -0.0198776014149189, 0.03180970996618271]}
+DONE v24 71 qcase_noent {"raw_macro": 0.7643090827301354, "raw_acc": 0.724, "raw_nll": 0.8786572103012765, "raw_ece": 0.09629656566538136, "soft_nll": 0.8767315406635944, "soft_brier": 0.08379339246161598, "soft_rps": 0.02677523516200055, "hard_nll": 1.038220558123364, "hard_ece": 0.06273562356297939, "hard_bias": 0.0339462594985962, "case_exact": 0.30000001192092896, "case_aurc": 0.49820067237449167}
+EPOCH 1/8 loss=0.93445
+EPOCH 2/8 loss=0.78148
+EPOCH 3/8 loss=0.69892
+EPOCH 4/8 loss=0.69807
+EPOCH 5/8 loss=0.62356
+EPOCH 6/8 loss=0.62800
+EPOCH 7/8 loss=0.65052
+EPOCH 8/8 loss=0.65014
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 89 native {"raw_macro": 0.7645137685345658, "raw_acc": 0.718, "raw_nll": 0.8821220804510513, "raw_ece": 0.09789653937234613, "soft_nll": 0.8786104922300917, "soft_brier": 0.0856793989503156, "soft_rps": 0.025742348656803662, "hard_nll": 1.0176213327625043, "hard_ece": 0.033539871748152435, "hard_bias": 0.02126743751764304, "case_exact": 0.33000001311302185, "case_aurc": 0.4815746873183592}
+EPOCH 1/8 loss=1.77513
+EPOCH 2/8 loss=1.59142
+EPOCH 3/8 loss=1.51544
+EPOCH 4/8 loss=1.40547
+EPOCH 5/8 loss=1.38171
+EPOCH 6/8 loss=1.32504
+EPOCH 7/8 loss=1.31664
+EPOCH 8/8 loss=1.30599
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 89 native_clamped_joint {"raw_macro": 0.7126475468120407, "raw_acc": 0.658, "raw_nll": 0.988061792651951, "raw_ece": 0.06791443296496584, "soft_nll": 0.9662339197142022, "soft_brier": 0.13218804224179836, "soft_rps": 0.044260751411135606, "hard_nll": 1.0801554400738425, "hard_ece": 0.055653200775200216, "hard_bias": 0.03767321413755409, "case_exact": 0.23000000417232513, "case_aurc": 0.6259771983802487}
+EPOCH 1/8 loss=1.74756
+EPOCH 2/8 loss=1.47664
+EPOCH 3/8 loss=1.48597
+EPOCH 4/8 loss=1.41946
+EPOCH 5/8 loss=1.34922
+EPOCH 6/8 loss=1.26868
+EPOCH 7/8 loss=1.28078
+EPOCH 8/8 loss=1.30583
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 89 classical_diff_joint {"eps": -2.8023619651794434, "eps_eff": 0.058897580951452255}
+DONE v24 89 classical_diff_joint {"raw_macro": 0.761838868388684, "raw_acc": 0.716, "raw_nll": 0.8905116255632372, "raw_ece": 0.08508416254080242, "soft_nll": 0.8878704426314626, "soft_brier": 0.08917437912578831, "soft_rps": 0.025632010880790923, "hard_nll": 1.0249146582613011, "hard_ece": 0.05113614332812618, "hard_bias": 0.03843591046333317, "case_exact": 0.25, "case_aurc": 0.566906537932387}
+EPOCH 1/8 loss=1.76880
+EPOCH 2/8 loss=1.59256
+EPOCH 3/8 loss=1.43732
+EPOCH 4/8 loss=1.38289
+EPOCH 5/8 loss=1.35154
+EPOCH 6/8 loss=1.24375
+EPOCH 7/8 loss=1.25162
+EPOCH 8/8 loss=1.28531
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 89 qcase_noent {"t_param": 0.15238125622272491, "alpha_topo": 1.0853875875473022, "log_tau": [-0.004629172384738922, -0.01765371486544609, 0.04055028036236763]}
+DONE v24 89 qcase_noent {"raw_macro": 0.7485305677889852, "raw_acc": 0.71, "raw_nll": 0.8799174150948231, "raw_ece": 0.09393652015928908, "soft_nll": 0.8783474036492964, "soft_brier": 0.08453435646468153, "soft_rps": 0.025506333368460612, "hard_nll": 1.05116929890396, "hard_ece": 0.05083065983011825, "hard_bias": 0.049911204218864524, "case_exact": 0.2800000011920929, "case_aurc": 0.5011780116476617}
+EPOCH 1/8 loss=0.91545
+EPOCH 2/8 loss=0.81974
+EPOCH 3/8 loss=0.80277
+EPOCH 4/8 loss=0.85691
+EPOCH 5/8 loss=0.85335
+EPOCH 6/8 loss=0.82872
+EPOCH 7/8 loss=0.83744
+EPOCH 8/8 loss=0.82855
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 101 native {"raw_macro": 0.6663123883377048, "raw_acc": 0.63, "raw_nll": 0.9934561648608184, "raw_ece": 0.060331930907589086, "soft_nll": 0.98614142236375, "soft_brier": 0.14510641088708245, "soft_rps": 0.04941208001740878, "hard_nll": 1.0584535971139208, "hard_ece": 0.047590561705524, "hard_bias": 0.02201748448610308, "case_exact": 0.2199999988079071, "case_aurc": 0.6065472925884197}
+EPOCH 1/8 loss=1.78095
+EPOCH 2/8 loss=1.47624
+EPOCH 3/8 loss=1.47074
+EPOCH 4/8 loss=1.36345
+EPOCH 5/8 loss=1.32482
+EPOCH 6/8 loss=1.32389
+EPOCH 7/8 loss=1.28356
+EPOCH 8/8 loss=1.31688
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 101 native_clamped_joint {"raw_macro": 0.7383070927593415, "raw_acc": 0.694, "raw_nll": 0.9135066035221038, "raw_ece": 0.0847482030263998, "soft_nll": 0.9109235480984209, "soft_brier": 0.10579445389118075, "soft_rps": 0.03518878595832486, "hard_nll": 1.0479061864513544, "hard_ece": 0.048389045071190184, "hard_bias": 0.0332094321846963, "case_exact": 0.25999999046325684, "case_aurc": 0.5263455974329979}
+EPOCH 1/8 loss=1.69611
+EPOCH 2/8 loss=1.51159
+EPOCH 3/8 loss=1.42277
+EPOCH 4/8 loss=1.30363
+EPOCH 5/8 loss=1.29782
+EPOCH 6/8 loss=1.24682
+EPOCH 7/8 loss=1.23537
+EPOCH 8/8 loss=1.29226
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 101 classical_diff_joint {"eps": -2.9305005073547363, "eps_eff": 0.05199484899640083}
+DONE v24 101 classical_diff_joint {"raw_macro": 0.755786650999179, "raw_acc": 0.706, "raw_nll": 0.8889288121509762, "raw_ece": 0.08256962686680809, "soft_nll": 0.8872344163166472, "soft_brier": 0.0892957270259975, "soft_rps": 0.026095928221783332, "hard_nll": 1.0601759423018007, "hard_ece": 0.06155839601580131, "hard_bias": 0.05347078758478163, "case_exact": 0.25999999046325684, "case_aurc": 0.5574243750683742}
+EPOCH 1/8 loss=1.77057
+EPOCH 2/8 loss=1.60603
+EPOCH 3/8 loss=1.51810
+EPOCH 4/8 loss=1.45905
+EPOCH 5/8 loss=1.40152
+EPOCH 6/8 loss=1.35655
+EPOCH 7/8 loss=1.36220
+EPOCH 8/8 loss=1.32008
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 101 qcase_noent {"t_param": 0.1631162315607071, "alpha_topo": 1.1050282716751099, "log_tau": [-0.024625182151794434, -0.03697826340794563, 0.011937317438423634]}
+DONE v24 101 qcase_noent {"raw_macro": 0.7151822246864524, "raw_acc": 0.69, "raw_nll": 0.907942732374326, "raw_ece": 0.09995758826903102, "soft_nll": 0.9053567618365629, "soft_brier": 0.09992925893915029, "soft_rps": 0.03466683533342097, "hard_nll": 1.0206178017709473, "hard_ece": 0.05062170910657785, "hard_bias": 0.030994888186454794, "case_exact": 0.2800000011920929, "case_aurc": 0.5640679200163553}
+EPOCH 1/8 loss=0.86891
+EPOCH 2/8 loss=0.78348
+EPOCH 3/8 loss=0.72145
+EPOCH 4/8 loss=0.69166
+EPOCH 5/8 loss=0.64814
+EPOCH 6/8 loss=0.62551
+EPOCH 7/8 loss=0.62796
+EPOCH 8/8 loss=0.67885
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 127 native {"raw_macro": 0.7642285891761782, "raw_acc": 0.714, "raw_nll": 0.8922279672793463, "raw_ece": 0.09462500164400572, "soft_nll": 0.8879867739424296, "soft_brier": 0.09126451962977308, "soft_rps": 0.025975145213776692, "hard_nll": 0.9794829372943465, "hard_ece": 0.030416591832794264, "hard_bias": -0.005855839908122995, "case_exact": 0.3199999928474426, "case_aurc": 0.49602473152729376}
+EPOCH 1/8 loss=1.75219
+EPOCH 2/8 loss=1.52312
+EPOCH 3/8 loss=1.40185
+EPOCH 4/8 loss=1.36121
+EPOCH 5/8 loss=1.29251
+EPOCH 6/8 loss=1.24496
+EPOCH 7/8 loss=1.22934
+EPOCH 8/8 loss=1.22765
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 127 native_clamped_joint {"raw_macro": 0.7603354268542337, "raw_acc": 0.722, "raw_nll": 0.8861131115173857, "raw_ece": 0.10498879684782166, "soft_nll": 0.8838422517732365, "soft_brier": 0.08744548923757688, "soft_rps": 0.025984514393753246, "hard_nll": 1.0624384639954414, "hard_ece": 0.056471967515623556, "hard_bias": 0.03471056634187697, "case_exact": 0.30000001192092896, "case_aurc": 0.5361576453749962}
+EPOCH 1/8 loss=1.66554
+EPOCH 2/8 loss=1.45959
+EPOCH 3/8 loss=1.37912
+EPOCH 4/8 loss=1.33693
+EPOCH 5/8 loss=1.26920
+EPOCH 6/8 loss=1.26524
+EPOCH 7/8 loss=1.20473
+EPOCH 8/8 loss=1.26901
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 127 classical_diff_joint {"eps": -2.94887113571167, "eps_eff": 0.051072150468826294}
+DONE v24 127 classical_diff_joint {"raw_macro": 0.7852431404509644, "raw_acc": 0.736, "raw_nll": 0.8636714880601887, "raw_ece": 0.12052160566542544, "soft_nll": 0.8626692042603515, "soft_brier": 0.07466235917851446, "soft_rps": 0.022022392855050237, "hard_nll": 0.9833676253199444, "hard_ece": 0.050495429290325286, "hard_bias": 0.01399829465150837, "case_exact": 0.3199999928474426, "case_aurc": 0.4724035937041311}
+EPOCH 1/8 loss=1.74492
+EPOCH 2/8 loss=1.63884
+EPOCH 3/8 loss=1.55545
+EPOCH 4/8 loss=1.46420
+EPOCH 5/8 loss=1.45081
+EPOCH 6/8 loss=1.44126
+EPOCH 7/8 loss=1.42633
+EPOCH 8/8 loss=1.42069
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 127 qcase_noent {"t_param": 0.21010532975196838, "alpha_topo": 1.1512733697891235, "log_tau": [0.004516808316111565, -0.05463153496384621, -0.06256935745477676]}
+DONE v24 127 qcase_noent {"raw_macro": 0.6694486892541996, "raw_acc": 0.622, "raw_nll": 0.9798921770177683, "raw_ece": 0.05108432378988801, "soft_nll": 0.9753434873553438, "soft_brier": 0.1381369121213139, "soft_rps": 0.0446821244532638, "hard_nll": 1.0733557234991882, "hard_ece": 0.06529422835475011, "hard_bias": 0.052321242749690966, "case_exact": 0.23999999463558197, "case_aurc": 0.5411896588044239}
+EPOCH 1/8 loss=0.89330
+EPOCH 2/8 loss=0.83466
+EPOCH 3/8 loss=0.71597
+EPOCH 4/8 loss=0.74037
+EPOCH 5/8 loss=0.72638
+EPOCH 6/8 loss=0.69772
+EPOCH 7/8 loss=0.68834
+EPOCH 8/8 loss=0.77216
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 149 native {"raw_macro": 0.743955330095563, "raw_acc": 0.696, "raw_nll": 0.9254145577354521, "raw_ece": 0.0844348265769245, "soft_nll": 0.918481566138213, "soft_brier": 0.10764604847961624, "soft_rps": 0.03625635173878305, "hard_nll": 0.9958108768841993, "hard_ece": 0.05466296047057745, "hard_bias": 0.007526100337505337, "case_exact": 0.25, "case_aurc": 0.5761280176944736}
+EPOCH 1/8 loss=1.70386
+EPOCH 2/8 loss=1.48202
+EPOCH 3/8 loss=1.37506
+EPOCH 4/8 loss=1.33790
+EPOCH 5/8 loss=1.36647
+EPOCH 6/8 loss=1.23308
+EPOCH 7/8 loss=1.27661
+EPOCH 8/8 loss=1.28346
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 149 native_clamped_joint {"raw_macro": 0.7499862398666447, "raw_acc": 0.714, "raw_nll": 0.8886071228825838, "raw_ece": 0.09316459138448449, "soft_nll": 0.8851661163314559, "soft_brier": 0.08771637495936221, "soft_rps": 0.027928462558077582, "hard_nll": 1.0319671425988568, "hard_ece": 0.0365286641304544, "hard_bias": 0.029881258785724674, "case_exact": 0.2800000011920929, "case_aurc": 0.5069471970118451}
+EPOCH 1/8 loss=1.65028
+EPOCH 2/8 loss=1.48492
+EPOCH 3/8 loss=1.36465
+EPOCH 4/8 loss=1.29080
+EPOCH 5/8 loss=1.21377
+EPOCH 6/8 loss=1.21015
+EPOCH 7/8 loss=1.19679
+EPOCH 8/8 loss=1.20589
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 149 classical_diff_joint {"eps": -2.9794163703918457, "eps_eff": 0.049573179334402084}
+DONE v24 149 classical_diff_joint {"raw_macro": 0.760212755986691, "raw_acc": 0.722, "raw_nll": 0.8690156233108721, "raw_ece": 0.09460691910275335, "soft_nll": 0.8674339794922534, "soft_brier": 0.07683957240087144, "soft_rps": 0.023028647964454984, "hard_nll": 1.0362159647044575, "hard_ece": 0.05133237482233575, "hard_bias": 0.04054988586902619, "case_exact": 0.25999999046325684, "case_aurc": 0.5417841115342281}
+EPOCH 1/8 loss=1.73106
+EPOCH 2/8 loss=1.52427
+EPOCH 3/8 loss=1.41335
+EPOCH 4/8 loss=1.40988
+EPOCH 5/8 loss=1.35496
+EPOCH 6/8 loss=1.24442
+EPOCH 7/8 loss=1.26064
+EPOCH 8/8 loss=1.27506
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 149 qcase_noent {"t_param": 0.20634447038173676, "alpha_topo": 1.1397547721862793, "log_tau": [-0.04535140469670296, -0.03534146398305893, 0.0016390756936743855]}
+DONE v24 149 qcase_noent {"raw_macro": 0.7500695701130011, "raw_acc": 0.702, "raw_nll": 0.8816515169137189, "raw_ece": 0.08349315209944864, "soft_nll": 0.8811700346468108, "soft_brier": 0.08465993950333209, "soft_rps": 0.026901154901797987, "hard_nll": 0.984853627512572, "hard_ece": 0.03626322417761258, "hard_bias": 0.022652545750141195, "case_exact": 0.23000000417232513, "case_aurc": 0.5796921737948881}
+EPOCH 1/8 loss=0.96685
+EPOCH 2/8 loss=0.75640
+EPOCH 3/8 loss=0.71587
+EPOCH 4/8 loss=0.69919
+EPOCH 5/8 loss=0.75117
+EPOCH 6/8 loss=0.64540
+EPOCH 7/8 loss=0.66908
+EPOCH 8/8 loss=0.68389
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 173 native {"raw_macro": 0.753820506595452, "raw_acc": 0.708, "raw_nll": 0.8922300251799042, "raw_ece": 0.09583218653218031, "soft_nll": 0.8901277124575216, "soft_brier": 0.09059471056993192, "soft_rps": 0.028510994634004142, "hard_nll": 1.0626141316114857, "hard_ece": 0.0696457672894564, "hard_bias": 0.03803830409049991, "case_exact": 0.25999999046325684, "case_aurc": 0.5827257372755493}
+EPOCH 1/8 loss=1.72287
+EPOCH 2/8 loss=1.48332
+EPOCH 3/8 loss=1.36844
+EPOCH 4/8 loss=1.36295
+EPOCH 5/8 loss=1.32326
+EPOCH 6/8 loss=1.27144
+EPOCH 7/8 loss=1.25991
+EPOCH 8/8 loss=1.27485
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 173 native_clamped_joint {"raw_macro": 0.7321232093210002, "raw_acc": 0.704, "raw_nll": 0.8986103229413928, "raw_ece": 0.0820849769879925, "soft_nll": 0.8943357877327214, "soft_brier": 0.09336531285857808, "soft_rps": 0.02769424805682244, "hard_nll": 1.0620141503181755, "hard_ece": 0.04766838579270941, "hard_bias": 0.04325423938035966, "case_exact": 0.2800000011920929, "case_aurc": 0.5149851303894758}
+EPOCH 1/8 loss=1.80807
+EPOCH 2/8 loss=1.65123
+EPOCH 3/8 loss=1.50568
+EPOCH 4/8 loss=1.57650
+EPOCH 5/8 loss=1.56219
+EPOCH 6/8 loss=1.49254
+EPOCH 7/8 loss=1.45153
+EPOCH 8/8 loss=1.45689
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 173 classical_diff_joint {"eps": -2.8821465969085693, "eps_eff": 0.054501812905073166}
+DONE v24 173 classical_diff_joint {"raw_macro": 0.6835984821590578, "raw_acc": 0.64, "raw_nll": 0.9804641229253284, "raw_ece": 0.05607366134224569, "soft_nll": 0.9741068382649049, "soft_brier": 0.13933784482018066, "soft_rps": 0.04638255118129203, "hard_nll": 1.059251500478269, "hard_ece": 0.05132060369756355, "hard_bias": 0.030320014715194743, "case_exact": 0.20000000298023224, "case_aurc": 0.6366262606610242}
+EPOCH 1/8 loss=1.74289
+EPOCH 2/8 loss=1.55374
+EPOCH 3/8 loss=1.45802
+EPOCH 4/8 loss=1.42538
+EPOCH 5/8 loss=1.40463
+EPOCH 6/8 loss=1.33319
+EPOCH 7/8 loss=1.37361
+EPOCH 8/8 loss=1.38521
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 173 qcase_noent {"t_param": 0.21135230362415314, "alpha_topo": 1.1434189081192017, "log_tau": [-0.04558997228741646, -0.038589172065258026, 0.023893050849437714]}
+DONE v24 173 qcase_noent {"raw_macro": 0.708022301572386, "raw_acc": 0.672, "raw_nll": 0.9398465214030037, "raw_ece": 0.07440873232437716, "soft_nll": 0.9355100920913715, "soft_brier": 0.1179541435952762, "soft_rps": 0.03660714857070886, "hard_nll": 1.0105625887825345, "hard_ece": 0.04035026811651484, "hard_bias": 0.011407946109771694, "case_exact": 0.25999999046325684, "case_aurc": 0.5521957349357575}
+STEP_B1_DONE v24 confirm

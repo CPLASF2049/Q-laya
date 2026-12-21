@@ -3,6 +3,16 @@
 Date: 2026-12-21. Status: draft while the 10-seed low-data confirmation is running.
 This document is a paper-planning artifact, not a final results report.
 
+> **2026-12-21 19:30 alert: the 10-seed 25% confirmation does not reproduce the
+> 3-seed Fork A.** QW-Lite mean Macro is 0.7226 vs Native 0.7442 and
+> Classical-Diff 0.7428 (QW loses by 2.16pp and 2.03pp; Holm p=0.003). The
+> two-act "positive second act" below is retained only as a record of the
+> pre-confirmation hypothesis. The working paper direction is now Fork B: the
+> empirical audit/boundary paper. Do not use the low-data positive claims until
+> a new pre-specified analysis is run.
+> The mixer is active across all 10 seeds (`t_param` 0.150-0.211,
+> `alpha_topo` 1.085-1.151), so the negative is not a dead-parameter artifact.
+
 ## 0. One-sentence thesis
 
 In the full-data/saturated regime, apparent quantum-residual gains are explained

@@ -134,8 +134,9 @@ def main() -> None:
     primary = args.primary.strip()
     n = args.n_cases
     rng = np.random.default_rng(BOOTSTRAP_SEED)
-    idx = rng.integers(0, n, size=(args.B, n))
-    point_idx = np.arange(n)[None, :]
+    n_test = None
+    idx = None
+    point_idx = None
 
     arm_results: dict[str, dict] = {}
     draws: dict[str, dict[str, np.ndarray]] = {}
@@ -151,6 +152,14 @@ def main() -> None:
             seed_cases.append(cases)
         if not seed_cases:
             continue
+        if n_test is None:
+            n_test = len(seed_cases[0])
+            idx = rng.integers(0, n_test, size=(args.B, n_test))
+            point_idx = np.arange(n_test)[None, :]
+            print(f"bootstrap unit: {n_test} test cases per seed")
+        for cases in seed_cases:
+            if len(cases) != n_test:
+                raise ValueError(f"test-case count mismatch: {len(cases)} vs {n_test}")
 
         seed_points = []
         seed_draws = []
@@ -221,7 +230,7 @@ def main() -> None:
         family_size = 0
 
     out = {
-        "n_cases": n, "seeds": seeds, "B": args.B,
+        "n_train_cases": n, "n_test_cases": n_test, "seeds": seeds, "B": args.B,
         "primary": primary, "family_size": family_size,
         "arms": arm_results, "comparisons": comparisons,
     }
