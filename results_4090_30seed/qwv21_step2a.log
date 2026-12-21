@@ -1,0 +1,35 @@
+selected 250 train 1250 dev 500 calib 500
+EPOCH 1/8 loss=0.92930 time=41.26s peak_vram=22.50GB
+EPOCH 2/8 loss=0.68076 time=38.53s peak_vram=22.50GB
+EPOCH 3/8 loss=0.71159 time=39.38s peak_vram=22.50GB
+EPOCH 4/8 loss=0.67958 time=53.85s peak_vram=22.50GB
+FEATURE {"seed": 17, "epoch": 4, "train_acc": 0.8152, "train_nll": 0.8407991956337386, "dev_macro": 0.7920613920114313}
+EPOCH 5/8 loss=0.61567 time=39.27s peak_vram=22.50GB
+EPOCH 6/8 loss=0.65175 time=39.57s peak_vram=22.50GB
+EPOCH 7/8 loss=0.62095 time=39.39s peak_vram=22.50GB
+EPOCH 8/8 loss=0.65454 time=39.41s peak_vram=22.50GB
+FEATURE {"seed": 17, "epoch": 8, "train_acc": 0.912, "train_nll": 0.7882924588573204, "dev_macro": 0.7859251769464105}
+SEED_DONE 17
+EPOCH 1/8 loss=0.88154 time=39.38s peak_vram=21.88GB
+EPOCH 2/8 loss=0.83014 time=39.11s peak_vram=22.50GB
+EPOCH 3/8 loss=0.78295 time=40.24s peak_vram=22.50GB
+EPOCH 4/8 loss=0.77421 time=39.70s peak_vram=22.50GB
+FEATURE {"seed": 29, "epoch": 4, "train_acc": 0.7416, "train_nll": 0.928291946897422, "dev_macro": 0.6608259356810718}
+EPOCH 5/8 loss=0.75437 time=39.31s peak_vram=22.50GB
+EPOCH 6/8 loss=0.72457 time=39.40s peak_vram=22.50GB
+EPOCH 7/8 loss=0.70025 time=39.63s peak_vram=22.50GB
+EPOCH 8/8 loss=0.78537 time=39.21s peak_vram=22.50GB
+FEATURE {"seed": 29, "epoch": 8, "train_acc": 0.8192, "train_nll": 0.8581161592642599, "dev_macro": 0.6660634985568511}
+SEED_DONE 29
+EPOCH 1/8 loss=0.85314 time=39.36s peak_vram=21.88GB
+EPOCH 2/8 loss=0.74375 time=39.58s peak_vram=21.88GB
+EPOCH 3/8 loss=0.70693 time=39.07s peak_vram=22.50GB
+EPOCH 4/8 loss=0.62792 time=39.47s peak_vram=22.50GB
+FEATURE {"seed": 43, "epoch": 4, "train_acc": 0.8168, "train_nll": 0.842117464508505, "dev_macro": 0.7709981167608286}
+EPOCH 5/8 loss=0.61141 time=39.35s peak_vram=22.50GB
+EPOCH 6/8 loss=0.59519 time=39.36s peak_vram=22.50GB
+EPOCH 7/8 loss=0.62575 time=39.43s peak_vram=22.50GB
+EPOCH 8/8 loss=0.63465 time=39.52s peak_vram=22.50GB
+FEATURE {"seed": 43, "epoch": 8, "train_acc": 0.9032, "train_nll": 0.7867569263062956, "dev_macro": 0.778512361072627}
+SEED_DONE 43
+STEP2A_DONE

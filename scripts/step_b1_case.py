@@ -382,7 +382,7 @@ def per_case_sufficient(dev_recs, dev_joints):
 
 
 def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_len, lr=2.5e-5,
-              loss_mode="joint", dev_items=None):
+              loss_mode="joint", dev_items=None, feature_callback=None):
     # optimizer groups
     if loss_mode == "qw_v2":
         head = model.scorer.head
@@ -527,6 +527,10 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
         peak = torch.cuda.max_memory_allocated() / 1e9 if torch.cuda.is_available() else 0.0
         print(f"EPOCH {epoch+1}/{epochs} loss={total/max(1,n_cases//2):.5f} "
               f"time={time.time()-epoch_t0:.2f}s peak_vram={peak:.2f}GB", flush=True)
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        if feature_callback is not None and (epoch + 1) in (4, 8):
+            feature_callback(epoch + 1, model)
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
     if loss_mode == "qw_v2":
