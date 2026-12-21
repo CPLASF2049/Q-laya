@@ -144,3 +144,30 @@ Before end-to-end QW-v2.1, verify that Native and QW-v2 NoPhase now have
 identical Epoch-0/1 losses under the single-RLCD warmup, then run the proposed
 three-minute frozen-backbone probe on seeds 17/43 to test the chiral/detuning
 head without backbone noise.
+
+## 9. Step 1 after CRN (2026-12-22 01:15)
+
+Implemented the common-random-numbers anchor loss: `rlcd_loss(qw)` and
+`rlcd_loss(nat)` now share the same CPU/CUDA RNG state, and the RNG state after
+the step is the state after a single RLCD call. Also:
+
+- during warmup the QW scorer returns the raw Native logits, not log-probs;
+- the seed is reset again after `build_model`;
+- `std_phi` is logged in future TRACE records.
+
+1-epoch seed29 alignment check:
+
+| Arm | Epoch-1 loss | Full metric dict |
+|---|---:|---|
+| Native | 0.89236 | identical |
+| QW-v2 NoPhase | 0.89236 | identical |
+| QW-v2 Full | 0.89236 | identical |
+
+Step 1 passes: Native and both QW-v2 arms are now bit-identical through the
+warmup epoch.
+
+**Step 2 blocker:** the Stage 1 run did not save Native model checkpoints or
+Epoch-4/8 features (only JSON and per-case evaluation stats exist). Extracting
+Epoch-4/8 `z` and native logits therefore requires a one-time Native retraining
+of the 3 seeds (roughly 15 minutes), after which the head-only frozen probe can
+run in minutes. No model/feature checkpoints were found on disk.

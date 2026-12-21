@@ -178,6 +178,9 @@ class QWv2Scorer(nn.Module):
         qw_logp, nat_logp = self.head(zz, nat, mm, qt, warmup_scale=self.warmup_scale)
         self.last_native_log_probs = nat_logp[:, :, :K].reshape(B, K)
         self.last_joint_probs = None
+        if self.warmup_scale <= 0.0:
+            # Match Native's raw logits exactly while the QW head is inactive.
+            return native[:, :K].reshape(B, K, 1)
         return qw_logp[:, :, :K].reshape(B, K, 1)
 
 
@@ -474,18 +477,25 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
             mask = batch["marker_mask"].to(device)
             target = batch["target"].to(device)
             qtype = batch["qtype"].to(device)
+            rng_cpu = torch.get_rng_state() if (loss_mode == "qw_v2" and warmup > 0.0) else None
+            rng_cuda = (torch.cuda.get_rng_state() if (loss_mode == "qw_v2" and warmup > 0.0
+                                                        and torch.cuda.is_available()) else None)
             loss = rlcd_loss(logits, target, mask, qtype, sigma, 4, 0.75, 1.0)
             jp = getattr(model.scorer, "last_joint_probs", None)
             if loss_mode == "qw_v2":
                 nat_logp = getattr(model.scorer, "last_native_log_probs", None)
                 if nat_logp is None:
                     raise RuntimeError("QW-v2 anchor loss requires last_native_log_probs")
-                # During warmup the QW head is inactive. A 0.5+0.5 average would
-                # draw a second independent RLCD noise sample and is not
-                # equivalent to Native; use the single native RLCD instead.
+                # During warmup the QW head is inactive; use the single native
+                # RLCD. During the active phase use common random numbers for
+                # the QW and native branches so the anchor does not buy a
+                # free 2x Monte-Carlo variance reduction.
                 if warmup > 0.0:
-                    loss = 0.5 * loss + 0.5 * rlcd_loss(
-                        nat_logp, target, mask, qtype, sigma, 4, 0.75, 1.0)
+                    torch.set_rng_state(rng_cpu)
+                    if rng_cuda is not None:
+                        torch.cuda.set_rng_state(rng_cuda)
+                    loss_nat = rlcd_loss(nat_logp, target, mask, qtype, sigma, 4, 0.75, 1.0)
+                    loss = 0.5 * loss + 0.5 * loss_nat
             elif loss_mode == "joint_native":
                 p = torch.softmax(logits, dim=-1)
                 if p.shape[-1] < 5:

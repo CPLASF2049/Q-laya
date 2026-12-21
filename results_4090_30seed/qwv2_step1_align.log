@@ -1,0 +1,21 @@
+selected cases 250 workflows {'agent_trace_observability': 63, 'customer_service': 63, 'invoice_processing': 62, 'security_incidents': 62}
+train items 1250 dev 500 calib 500
+EPOCH 1/1 loss=0.89236 time=41.14s peak_vram=21.88GB
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:656: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([[np.pad(np.asarray(r[2]), (0, 5 - len(r[2]))) for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:657: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 29 native {"raw_macro": 0.5519505352132811, "raw_acc": 0.528, "raw_nll": 1.0698649420229749, "raw_ece": 0.05556561544237939, "soft_nll": 1.0677971345753186, "soft_brier": 0.19085001082308703, "soft_rps": 0.06571487647122351, "hard_nll": 1.103939680522623, "hard_ece": 0.07238285426726845, "hard_bias": 0.03196140795946123, "case_exact": 0.05999999865889549, "case_aurc": 0.8673580883412838, "choice_acc": 0.5266666666666666, "score_qwk": 0.4558516056398435, "noul_acc": 0.6733333333333333}
+TRACE {"label": "Epoch 0", "seed": 29, "epoch": 0, "warmup_scale": 0.0, "t_eff": [0.0, 0.0, 0.0], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": null, "score_chiral_slope_tanh": null, "val_nll": 1.6017125951024132, "std_phi": null}
+EPOCH 1/1 loss=0.89236 time=39.46s peak_vram=21.88GB
+TRACE {"label": "Epoch 1", "seed": 29, "epoch": 1, "warmup_scale": 0.0, "t_eff": [0.0, 0.0, 0.0], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": null, "score_chiral_slope_tanh": null, "val_nll": 1.0698649420229749, "std_phi": null}
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:657: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 29 qw_v2_nophase {"raw_macro": 0.5519505352132811, "raw_acc": 0.528, "raw_nll": 1.0698649420229749, "raw_ece": 0.05556561544237939, "soft_nll": 1.0677971345753186, "soft_brier": 0.19085001082308703, "soft_rps": 0.06571487647122351, "hard_nll": 1.103939680522623, "hard_ece": 0.07238285426726845, "hard_bias": 0.03196140795946123, "case_exact": 0.05999999865889549, "case_aurc": 0.8673580883412838, "choice_acc": 0.5266666666666666, "score_qwk": 0.4558516056398435, "noul_acc": 0.6733333333333333}
+TRACE {"label": "Epoch 0", "seed": 29, "epoch": 0, "warmup_scale": 0.0, "t_eff": [0.0, 0.0, 0.0], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": 0.0, "score_chiral_slope_tanh": 0.0, "val_nll": 1.6017125951024132, "std_phi": null}
+EPOCH 1/1 loss=0.89236 time=39.61s peak_vram=21.88GB
+TRACE {"label": "Epoch 1", "seed": 29, "epoch": 1, "warmup_scale": 0.0, "t_eff": [0.0, 0.0, 0.0], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": 0.0, "score_chiral_slope_tanh": 0.0, "val_nll": 1.0698649420229749, "std_phi": null}
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:657: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 29 qw_v2_full {"raw_macro": 0.5519505352132811, "raw_acc": 0.528, "raw_nll": 1.0698649420229749, "raw_ece": 0.05556561544237939, "soft_nll": 1.0677971345753186, "soft_brier": 0.19085001082308703, "soft_rps": 0.06571487647122351, "hard_nll": 1.103939680522623, "hard_ece": 0.07238285426726845, "hard_bias": 0.03196140795946123, "case_exact": 0.05999999865889549, "case_aurc": 0.8673580883412838, "choice_acc": 0.5266666666666666, "score_qwk": 0.4558516056398435, "noul_acc": 0.6733333333333333}
+STEP_B1_DONE v24 

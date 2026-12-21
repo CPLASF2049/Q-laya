@@ -15,6 +15,12 @@ uses a single RLCD during warmup, reseeds after `build_model`, and logs
 `std_phi`; `std_phi` for the completed run is unrecoverable because the model
 was not saved. See report Section 7.
 
+**Step 1 update (2026-12-22 01:15):** CRN anchor loss implemented. 1-epoch
+seed29 Native / QW-v2 NoPhase / QW-v2 Full all give epoch loss `0.89236` and
+identical metric dictionaries. Step 1 passes. Step 2 needs Epoch-4/8 Native
+features; no model checkpoints were saved by the Stage 1 run, so a one-time
+Native retraining (~15 min) is required before the head-only frozen probe.
+
 ## Launch
 
 Remote project `/root/autodl-tmp/QML-laya`. Current Process PID `48838` (Python

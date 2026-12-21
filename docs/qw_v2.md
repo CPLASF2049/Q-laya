@@ -229,3 +229,9 @@ stochastic: the two calls draw independent exploration noise. The implemented
 `step_b1_case.py` uses a single native RLCD during warmup, and calls
 `reset_arm_seed(seed)` again after `build_model` so head-construction RNG
 consumption cannot shift the training dropout/noise stream.
+
+**Implementation note 3 (2026-12-22):** for the active QW phase the two RLCD
+calls use common random numbers (save/reset/restore the CPU and CUDA RNG state).
+The anchor branch therefore cannot buy a free 2x Monte-Carlo variance reduction
+relative to Native. The global RNG state after the step is the state after one
+RLCD call. See `QW_V2_STAGE1_REPORT.md` Section 9.
