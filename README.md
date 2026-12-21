@@ -59,6 +59,14 @@
 > CaseAURC/Cal-NLL. The precheck does not justify Step B-1. See
 > [`results_4090_30seed/STEP_A2_CALIB_PILOT.md`](results_4090_30seed/STEP_A2_CALIB_PILOT.md).
 
+> **Q-Case Step A-3 / Step B-1 v24 (2026-12-21):** CD-QCase did not pass Gate
+> A-3 (Go=False; raw ECE improved, but Macro/CaseEx/CaseAURC/Hard ECE did not
+> beat CRF). The server-side fallback then ran v24 Step B-1 (25% low data,
+> 3 seeds, 8 epochs, from Base Laya): QCase Macro 0.7597 vs Native 0.7526, but
+> QCase NoEnt (no cross-decision entanglement) is significantly better at
+> 0.7797 / CaseEx 0.3033 vs 0.2767. Step B-1 Go=False; stop Step C. See
+> [`results_4090_30seed/STEP_A3_B1_V24_REPORT.md`](results_4090_30seed/STEP_A3_B1_V24_REPORT.md).
+
 ## System Overview
 
 Q-Laya is a research system that extends [Laya](https://huggingface.co/convaiinnovations/laya), a 421M-parameter non-autoregressive "System 1" decision model, with a small trainable **quantum residual head**. The system keeps Laya's one-forward-pass interface and original Native decision path, then adds a parallel 8-qubit variational circuit whose output is blended into the Native score through a learned gate.
