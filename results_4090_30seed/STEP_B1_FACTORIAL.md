@@ -9,7 +9,10 @@ from Base Laya (Epoch 0), no old 400-case test.
 > under that polluted protocol; do not use them as final evidence. The bug and
 > the fixed deterministic protocol are documented in `BUG_REPRO_RNG.md`. Clean
 > seed-17 (8 epochs): Native 0.7597 vs QW-Lite 0.7226; one seed only. A clean
-> 10-seed confirmation is pending.
+> 10-seed confirmation is pending. The clean fixed-protocol seed-17 result is
+> Native 0.7859 vs QW-Lite 0.7320 (-5.39pp); the QW-v2 Stage 1 four-arm 3-seed
+> clean run (Native / old QW-Lite / QW-v2 NoPhase / QW-v2 Full) is now running
+> under `docs/qw_v2.md`.
 
 > **2026-12-21 19:30 update: the 10-seed 25% confirmation reverses the 3-seed
 > Fork A.** QW-Lite's 10-seed mean is 0.7226, below Native 0.7442 and

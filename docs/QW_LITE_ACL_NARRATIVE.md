@@ -9,9 +9,10 @@ This document is a paper-planning artifact, not a final results report.
 > reseed per `(seed, arm)` and did not control nondeterministic CUDA kernels.
 > The 19:30 Fork B reversal below is therefore not a valid clean comparison.
 > A fixed deterministic protocol is documented in `BUG_REPRO_RNG.md`. Clean
-> seed-17 (8 epochs): Native 0.7597 vs QW-Lite 0.7226, so the clean evidence
-> currently leans negative, but it is one seed. A clean 10-seed confirmation is
-> pending. Do not treat either Fork A or Fork B as final.
+> seed-17 (8 epochs): Native 0.7859 vs QW-Lite 0.7320, so the clean evidence
+> leans negative, but it is one seed. A clean 10-seed confirmation is pending.
+> The QW-v2 Stage 1 clean four-arm 3-seed run is now executing under
+> `docs/qw_v2.md`. Do not treat either Fork A or Fork B as final.
 
 > **2026-12-21 19:30 alert: the 10-seed 25% confirmation does not reproduce the
 > 3-seed Fork A.** QW-Lite mean Macro is 0.7226 vs Native 0.7442 and

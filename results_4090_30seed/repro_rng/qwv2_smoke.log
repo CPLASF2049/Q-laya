@@ -1,0 +1,17 @@
+selected cases 250 workflows {'agent_trace_observability': 63, 'customer_service': 63, 'invoice_processing': 62, 'security_incidents': 62}
+train items 1250 dev 500 calib 500
+TRACE {"label": "Epoch 0", "seed": 17, "epoch": 0, "warmup_scale": 0.0, "t_eff": [0.0, 0.0, 0.0], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": null, "score_chiral_slope_tanh": null, "val_nll": 1.6017125931487595}
+EPOCH 1/1 loss=0.93018 time=40.75s peak_vram=22.50GB
+TRACE {"label": "Epoch 1", "seed": 17, "epoch": 1, "warmup_scale": 0.0, "t_eff": [0.0, 0.0, 0.0], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": null, "score_chiral_slope_tanh": null, "val_nll": 1.0242927750809518}
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:612: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([[np.pad(np.asarray(r[2]), (0, 5 - len(r[2]))) for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:613: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 17 qw_v2_nophase {"raw_macro": 0.6258959113923104, "raw_acc": 0.6, "raw_nll": 1.0242927750809518, "raw_ece": 0.1011203789504656, "soft_nll": 1.0231643387878744, "soft_brier": 0.16582295805062713, "soft_rps": 0.055630069614639135, "hard_nll": 1.0722605993464622, "hard_ece": 0.03928642556820651, "hard_bias": -0.0018156347274780327, "case_exact": 0.11999999731779099, "case_aurc": 0.8242472956481173, "choice_acc": 0.6533333333333333, "score_qwk": 0.5243544008435979, "noul_acc": 0.7}
+TRACE {"label": "Epoch 0", "seed": 17, "epoch": 0, "warmup_scale": 0.0, "t_eff": [0.0, 0.0, 0.0], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": 0.0, "score_chiral_slope_tanh": 0.0, "val_nll": 1.6017125931487595}
+EPOCH 1/1 loss=0.93018 time=40.07s peak_vram=22.50GB
+TRACE {"label": "Epoch 1", "seed": 17, "epoch": 1, "warmup_scale": 0.0, "t_eff": [0.0, 0.0, 0.0], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": 0.0, "score_chiral_slope_tanh": 0.0, "val_nll": 1.0242927750809518}
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:613: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 17 qw_v2_full {"raw_macro": 0.6258959113923104, "raw_acc": 0.6, "raw_nll": 1.0242927750809518, "raw_ece": 0.1011203789504656, "soft_nll": 1.0231643387878744, "soft_brier": 0.16582295805062713, "soft_rps": 0.055630069614639135, "hard_nll": 1.0722605993464622, "hard_ece": 0.03928642556820651, "hard_bias": -0.0018156347274780327, "case_exact": 0.11999999731779099, "case_aurc": 0.8242472956481173, "choice_acc": 0.6533333333333333, "score_qwk": 0.5243544008435979, "noul_acc": 0.7}
+STEP_B1_DONE v24 

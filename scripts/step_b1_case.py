@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 import sys
 import time
@@ -32,25 +33,46 @@ from qcase_v23 import (  # noqa: E402
     QCaseV23EntangledHead, ClassicalTopologyDiffusionHead,
     ClassicalCRFv23Head, joint_born_nll_loss,
 )
+from qw_v2_chiral import ChiralSemanticQWHead  # noqa: E402
 from cd_qcase import CDQCaseEntangledHead, fit_temperature_matched  # noqa: E402
 
 
-def seed_everything(seed: int) -> None:
-    """Seed all local RNGs; call at every (seed, arm) entry."""
+def reset_arm_seed(seed: int) -> None:
+    """Call at every (seed, arm) entry to isolate arm RNG state."""
+    os.environ["PYTHONHASHSEED"] = str(seed)
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
+    torch.cuda.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+
+
+def make_epoch_case_order(n_cases: int, seed: int, epoch: int):
+    """Arm-independent per-epoch case order (same for Native and QW at a seed)."""
+    rng = np.random.default_rng(seed * 1000 + epoch)
+    return rng.permutation(n_cases).tolist()
+
+
+def seed_everything(seed: int) -> None:
+    """Backward-compatible alias for older diagnostic commands."""
+    reset_arm_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
+
+
+def force_math_sdp() -> None:
+    if hasattr(torch.backends.cuda, "enable_flash_sdp"):
+        torch.backends.cuda.enable_flash_sdp(False)
+        torch.backends.cuda.enable_mem_efficient_sdp(False)
+        torch.backends.cuda.enable_math_sdp(True)
 
 
 def set_deterministic() -> None:
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
-    if hasattr(torch.backends.cuda, "enable_flash_sdp"):
-        torch.backends.cuda.enable_flash_sdp(False)
-        torch.backends.cuda.enable_mem_efficient_sdp(False)
-        torch.backends.cuda.enable_math_sdp(True)
+    force_math_sdp()
     torch.use_deterministic_algorithms(True)
 
 
@@ -110,6 +132,55 @@ class CaseScorer(nn.Module):
         return marg[:, :, :K].reshape(B, K, 1)
 
 
+class QWv2Scorer(nn.Module):
+    """Wrapper for ChiralSemanticQWHead with anchor-loss bookkeeping."""
+
+    def __init__(self, old_scorer, d_model, use_phase=True, use_sem_graph=True):
+        super().__init__()
+        self.ln = old_scorer[0]
+        self.trunk = old_scorer[1]
+        self.native = old_scorer[3]
+        self.head = ChiralSemanticQWHead(
+            d_model=d_model, init_t=0.04, t_max=0.15,
+            use_phase=use_phase, use_sem_graph=use_sem_graph)
+        self._qtype = None
+        self._mask = None
+        self.last_joint_probs = None
+        self.last_native_log_probs = None
+        self.warmup_scale = 1.0
+
+    def set_context(self, qtype, marker_mask):
+        self._qtype = qtype
+        self._mask = marker_mask
+
+    def set_warmup_scale(self, scale):
+        self.warmup_scale = float(scale)
+
+    def forward(self, markers):
+        z = F.gelu(self.trunk(self.ln(markers)))
+        native = self.native(z).squeeze(-1)
+        B, K = markers.shape[0], markers.shape[1]
+        if B % 5 != 0:
+            raise ValueError(f"case-grouped batch requires B multiple of 5, got {B}")
+        Bc = B // 5
+        if K < 5:
+            pad = 5 - K
+            z = F.pad(z, (0, 0, 0, pad))
+            native = F.pad(native, (0, pad), value=-1e9)
+            mask_ctx = torch.cat(
+                [self._mask, torch.zeros(B, pad, dtype=torch.bool, device=self._mask.device)], dim=1)
+        else:
+            mask_ctx = self._mask
+        zz = z.view(Bc, 5, 5, -1)
+        nat = native.view(Bc, 5, 5)
+        mm = mask_ctx.view(Bc, 5, 5)
+        qt = self._qtype.view(Bc, 5)
+        qw_logp, nat_logp = self.head(zz, nat, mm, qt, warmup_scale=self.warmup_scale)
+        self.last_native_log_probs = nat_logp[:, :, :K].reshape(B, K)
+        self.last_joint_probs = None
+        return qw_logp[:, :, :K].reshape(B, K, 1)
+
+
 def _hook(module, args, kwargs):
     qtype = kwargs.get("qtype")
     mask = kwargs.get("marker_mask")
@@ -123,7 +194,13 @@ def _hook(module, args, kwargs):
 
 def build_model(base_model, kind, seed, device):
     model, tok, cfg = load_checkpoint(str(base_model))
-    if kind != "native":
+    if kind in ("qw_v2_nophase", "qw_v2_full"):
+        old = model.scorer
+        model.scorer = QWv2Scorer(
+            old, d_model=int(model.encoder.config.hidden_size),
+            use_phase=(kind == "qw_v2_full"), use_sem_graph=True)
+        model.register_forward_pre_hook(_hook, with_kwargs=True)
+    elif kind != "native":
         old = model.scorer
         no_ent = kind == "qcase_noent"
         head_kind = "qcase" if kind == "qcase_noent" else kind
@@ -216,6 +293,9 @@ def summarize_arm(dev_recs, calib_recs, dev_joints, T_soft, T_hard):
         "hard_nll": float(hard["overall"]["nll"]), "hard_ece": float(hard["overall"]["ece"]),
         "hard_bias": bias, "case_exact": float(exact.mean()),
         "case_aurc": float(case_auc(conf.numpy(), exact.numpy())),
+        "choice_acc": float(raw["by_type"]["choice"]["accuracy"]),
+        "score_qwk": float(raw["by_type"]["score"]["qwk"]),
+        "noul_acc": float(raw["by_type"]["noul"]["accuracy"]),
     }
 
 
@@ -274,34 +354,86 @@ def per_case_sufficient(dev_recs, dev_joints):
 
 
 def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_len, lr=2.5e-5,
-              loss_mode="joint"):
-    # optimizer groups: encoder / other / q-special
-    enc, other, special = [], [], []
-    for n, p in model.named_parameters():
-        if not p.requires_grad:
-            continue
-        if n.startswith("encoder."):
-            enc.append(p)
-        elif any(s in n for s in ("t_param", "alpha_topo", "j_scale", "log_tau", "beta_param",
-                                  "eps", "topo_scale")):
-            special.append(p)
-        else:
-            other.append(p)
-    groups = [{"params": other, "lr": 1e-4}]
-    if enc:
-        groups.insert(0, {"params": enc, "lr": lr})
-    if special:
-        groups.append({"params": special, "lr": 1e-2, "weight_decay": 0.0})
+              loss_mode="joint", dev_items=None):
+    # optimizer groups
+    if loss_mode == "qw_v2":
+        head = model.scorer.head
+        head_ids = {id(p) for p in head.parameters()}
+        enc, other = [], []
+        for n, p in model.named_parameters():
+            if not p.requires_grad or id(p) in head_ids:
+                continue
+            if n.startswith("encoder."):
+                enc.append(p)
+            else:
+                other.append(p)
+        groups = [{"params": other, "lr": 1e-4}]
+        if enc:
+            groups.insert(0, {"params": enc, "lr": lr})
+        groups += head.optimizer_param_groups(phase_lr=2e-4, scalar_lr=1e-3, phase_wd=0.1)
+    else:
+        enc, other, special = [], [], []
+        for n, p in model.named_parameters():
+            if not p.requires_grad:
+                continue
+            if n.startswith("encoder."):
+                enc.append(p)
+            elif any(s in n for s in ("t_param", "alpha_topo", "j_scale", "log_tau", "beta_param",
+                                      "eps", "topo_scale")):
+                special.append(p)
+            else:
+                other.append(p)
+        groups = [{"params": other, "lr": 1e-4}]
+        if enc:
+            groups.insert(0, {"params": enc, "lr": lr})
+        if special:
+            groups.append({"params": special, "lr": 1e-2, "weight_decay": 0.0})
     opt = torch.optim.AdamW(groups, weight_decay=0.01)
     updates_per_epoch = math.ceil(len(cases) / 2 / 6)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, updates_per_epoch * epochs), eta_min=1e-6)
     n_cases = len(cases)
-    for epoch in range(epochs):
-        rng = np.random.default_rng(seed * 100 + epoch)
-        order = rng.permutation(n_cases)
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
+
+    def _val_nll():
+        if dev_items is None:
+            return None
+        recs, _, _ = eval_model(model, tok, dev_items, device, max_len, head_max_len)
+        raw = metrics_for_records(recs, [1.0, 1.0, 1.0])
+        return float(raw["overall"]["nll"])
+
+    def _trace(label, epoch, warmup):
+        if loss_mode != "qw_v2":
+            return
+        head = model.scorer.head
+        with torch.no_grad():
+            t_eff = head.effective_t(warmup).detach().cpu().tolist()
+            t_eff_unit = head.effective_t(1.0).detach().cpu().tolist()
+            beta_sem = (0.9 * torch.tanh(head.beta_sem_raw)).detach().cpu().item() if hasattr(head, "beta_sem_raw") else None
+            slope = float(head.score_chiral_slope.detach().cpu()) if hasattr(head, "score_chiral_slope") else None
+            slope_tanh = float(torch.tanh(head.score_chiral_slope).detach().cpu()) if hasattr(head, "score_chiral_slope") else None
+        val_nll = _val_nll()
+        print("TRACE", json.dumps({
+            "label": label, "seed": seed, "epoch": epoch, "warmup_scale": warmup,
+            "t_eff": t_eff, "t_eff_unit": t_eff_unit, "beta_sem": beta_sem,
+            "score_chiral_slope": slope, "score_chiral_slope_tanh": slope_tanh,
+            "val_nll": val_nll,
+        }, ensure_ascii=False), flush=True)
         model.train()
         if hasattr(model, "act_head"):
             model.act_head.eval()
+
+    for epoch in range(epochs):
+        warmup = 0.0 if epoch < 2 else min(1.0, (epoch - 1) / 2.0)
+        if loss_mode == "qw_v2":
+            model.scorer.set_warmup_scale(warmup)
+            if epoch in (0, 2, 5):
+                _trace(f"Epoch {epoch}", epoch, warmup)
+        order = make_epoch_case_order(n_cases, seed, epoch)
+        model.train()
+        if hasattr(model, "act_head"):
+            model.act_head.eval()
+        epoch_t0 = time.time()
         opt.zero_grad(set_to_none=True)
         sigma = sigma_at(epoch, epochs, 0.4, 0.1)
         total, steps = 0.0, 0
@@ -318,7 +450,13 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
             qtype = batch["qtype"].to(device)
             loss = rlcd_loss(logits, target, mask, qtype, sigma, 4, 0.75, 1.0)
             jp = getattr(model.scorer, "last_joint_probs", None)
-            if loss_mode == "joint_native":
+            if loss_mode == "qw_v2":
+                nat_logp = getattr(model.scorer, "last_native_log_probs", None)
+                if nat_logp is None:
+                    raise RuntimeError("QW-v2 anchor loss requires last_native_log_probs")
+                loss = 0.5 * loss + 0.5 * rlcd_loss(
+                    nat_logp, target, mask, qtype, sigma, 4, 0.75, 1.0)
+            elif loss_mode == "joint_native":
                 p = torch.softmax(logits, dim=-1)
                 if p.shape[-1] < 5:
                     p = F.pad(p, (0, 5 - p.shape[-1]))
@@ -346,7 +484,13 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
                 sched.step()
                 opt.zero_grad(set_to_none=True)
             total += float(loss.item()) * min(6, max(1, n_cases // 2 - start))
-        print(f"EPOCH {epoch+1}/{epochs} loss={total/max(1,n_cases//2):.5f}", flush=True)
+        peak = torch.cuda.max_memory_allocated() / 1e9 if torch.cuda.is_available() else 0.0
+        print(f"EPOCH {epoch+1}/{epochs} loss={total/max(1,n_cases//2):.5f} "
+              f"time={time.time()-epoch_t0:.2f}s peak_vram={peak:.2f}GB", flush=True)
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    if loss_mode == "qw_v2":
+        _trace(f"Epoch {epochs}", epochs, model.scorer.warmup_scale)
     return model
 
 
@@ -367,22 +511,26 @@ def main():
     ap.add_argument("--classicalmatched", action="store_true")
     ap.add_argument("--classicalraw", action="store_true")
     ap.add_argument("--qwprobe", action="store_true")
+    ap.add_argument("--qwv2stage1", action="store_true")
     ap.add_argument("--confirm", action="store_true")
     ap.add_argument("--n-cases", type=int, default=250)
     ap.add_argument("--per-case", action="store_true")
     ap.add_argument("--arms", default=None, help="comma-separated arm override for repro checks")
     ap.add_argument("--legacy-rng", action="store_true", help="do not reseed at each (seed, arm) entry")
     ap.add_argument("--deterministic", action="store_true", help="enable deterministic CUDA kernels")
+    ap.add_argument("--force-math-sdp", action="store_true", help="force math SDPA without strict determinism")
     args = ap.parse_args()
     if args.deterministic:
         set_deterministic()
+    elif args.force_math_sdp:
+        force_math_sdp()
     if args.legacy_rng:
         # Exact pre-fix global seed block (no per-arm reset, no CUDA manual seed call).
         random.seed(0)
         np.random.seed(0)
         torch.manual_seed(0)
     else:
-        seed_everything(0)
+        reset_arm_seed(0)
     device = torch.device(args.device)
     rows = read_data(str(Path(args.data_dir) / "train.jsonl"))
     dev_rows = read_data(str(Path(args.data_dir) / "dev.jsonl"))
@@ -410,6 +558,8 @@ def main():
     print("train items", len(train_items), "dev", len(dev_items), "calib", len(calib_items), flush=True)
     if args.confirm:
         arms = ["native", "native_clamped_joint", "classical_diff_joint", "qcase_noent"]
+    elif args.qwv2stage1:
+        arms = ["native", "qcase_noent", "qw_v2_nophase", "qw_v2_full"]
     elif args.qwprobe:
         arms = ["qcase_noent"]
     elif args.classicalmatched:
@@ -432,7 +582,7 @@ def main():
         out[str(seed)] = {}
         for arm in arms:
             if not args.legacy_rng:
-                seed_everything(seed)
+                reset_arm_seed(seed)
             kind = {"native_softce": "native", "qcase_noent_l0": "qcase_noent"}.get(arm, arm)
             kind = {"native_clamped_joint": "native", "qcase_noent_exactsoftce": "qcase_noent"}.get(arm, kind)
             kind = {
@@ -446,11 +596,13 @@ def main():
                          "native_clamped_joint": "joint_native",
                          "qcase_noent_exactsoftce": "softce075",
                          "classical_diff_exactsoftce": "softce075",
-                         "classical_diff_matched_exactsoftce": "softce075"}.get(arm, "joint")
+                         "classical_diff_matched_exactsoftce": "softce075",
+                         "qw_v2_nophase": "qw_v2",
+                         "qw_v2_full": "qw_v2"}.get(arm, "joint")
             model, tok, cfg = build_model(args.base_model, kind, seed, device)
             model = train_one(model, tok, train_items, list(range(len(selected_rows))),
                               seed, args.epochs, device, args.max_len, args.head_max_len,
-                              loss_mode=loss_mode)
+                              loss_mode=loss_mode, dev_items=dev_items)
             # probability tensors for calibration
             dev_recs, dev_joints, dev_marg = eval_model(
                 model, tok, dev_items, device, args.max_len, args.head_max_len)
@@ -491,6 +643,7 @@ def main():
             print("DONE", args.variant, seed, arm, json.dumps(metrics, ensure_ascii=False), flush=True)
     Path(args.out_dir).mkdir(parents=True, exist_ok=True)
     name = (f"step_b1_confirm_{args.n_cases}.json" if args.confirm else
+            "step_b1_qwv2_stage1.json" if args.qwv2stage1 else
             f"step_b1_classicalmatched_{args.n_cases}.json" if args.classicalmatched else
             "step_b1_classicalraw.json" if args.classicalraw else
             "step_b1_qwprobe.json" if args.qwprobe else
@@ -500,6 +653,7 @@ def main():
     (Path(args.out_dir) / name).write_text(json.dumps(out, indent=2), encoding="utf-8")
     print("STEP_B1_DONE", args.variant,
           "confirm" if args.confirm else
+          "qwv2stage1" if args.qwv2stage1 else
           "qwprobe" if args.qwprobe else
           "classicalmatched" if args.classicalmatched else
           "classicalraw" if args.classicalraw else

@@ -41,19 +41,21 @@ Therefore the fourth arm (QW-Lite) inherited the global RNG state left by the
 first three arms. Changing the preceding arm order changed QW-Lite's dropout and
 model-initialization stream.
 
-Fix: call `seed_everything(seed)` at the top of each `(seed, arm)` iteration,
-before `build_model`, with `random`, `numpy`, `torch`, and
-`torch.cuda.manual_seed_all`. The data-order RNG remains a separate local
-`np.random.default_rng(seed * 100 + epoch)`.
+Fix: call `reset_arm_seed(seed)` at the top of each `(seed, arm)` iteration,
+before `build_model`, with `PYTHONHASHSEED`, `random`, `numpy`, `torch`,
+`torch.cuda.manual_seed`, `torch.cuda.manual_seed_all`, and cuDNN deterministic
+mode. The per-epoch data order is fixed by
+`make_epoch_case_order(seed * 1000 + epoch)`.
 
 Verification (strict deterministic mode, see Section 6):
 
-- 1 epoch, seed 17: QW-only and Native-then-QW give **identical** QW metrics
-  (`raw_macro=0.58227276`, `raw_nll=1.03073586`, epoch loss `1.76368`).
-- 8 epochs, seed 17: QW-only and Native-then-QW give **identical** QW metrics
-  (`raw_macro=0.72255719`, `raw_nll=0.91318177`, epoch-8 loss `1.33193`) and
-  identical learned parameters
-  (`t_param=0.16787037`, `alpha_topo=1.09392095`). Thus arm order no longer
+- Final isolated protocol, 1 epoch, seed 17: QW-only and Native-then-QW give
+  **identical** QW metrics (`raw_macro=0.5881349458943349`,
+  `raw_nll=1.049169923414147`, epoch loss `1.75418`).
+- Final isolated protocol, 8 epochs, seed 17: QW-only and Native-then-QW give
+  **identical** QW metrics (`raw_macro=0.7320184371982933`,
+  `raw_nll=0.9125687912370847`) and identical learned parameters
+  (`t_param=0.17461587`, `alpha_topo=1.11874270`). Thus arm order no longer
   affects QW-Lite.
 
 ## 3. Check 2: Native batch-shuffle order
@@ -61,15 +63,15 @@ Verification (strict deterministic mode, see Section 6):
 `train_one` still uses:
 
 ```python
-rng = np.random.default_rng(seed * 100 + epoch)
-order = rng.permutation(n_cases)
+rng = np.random.default_rng(seed * 1000 + epoch)
+order = make_epoch_case_order(n_cases, seed, epoch)
 ```
 
 The batch order is independent of the global torch RNG and of other arms. For
-seed 17, epoch 0, the first two step case IDs are `[99, 204]` and the next two
-are `[64, 232]`. The old script file is not available, but this shuffle code
-matches the code path used for the 3-seed run by reconstruction. There is no
-evidence of a batch-order change.
+seed 17, epoch 0, the first two step case IDs are `[137, 157]` and the next two
+are `[17, 243]`. The old script file is not available, but the final
+`make_epoch_case_order` helper is arm-independent. There is no evidence of a
+batch-order change between arms.
 
 ## 4. Check 3: QW-Lite hyperparameters
 
@@ -121,6 +123,24 @@ warnings during testing explicitly named:
 The claim that GPU float drift is only 1e-5 to 1e-4 at epoch 1 is not true for
 this model/training setup: epoch-1 losses differed by about 3e-3 to 9e-3.
 
+### 5.1 Prefix-sum correctness and the `0.93721` jump
+
+- The deterministic prefix sum matches `torch.cumsum` exactly in float64
+  (max error 0) and within `4.77e-7` in float32; gradients match exactly.
+  It is not the source of the loss jump.
+- Native seed 17, 1 epoch, same code and data:
+
+| Setting | Epoch-1 loss |
+|---|---:|
+| default SDPA | 0.90782 |
+| math SDPA only (`--force-math-sdp`) | 0.94054 |
+| strict deterministic (math SDPA + strict algorithms) | 0.93721 |
+
+Thus the jump from the old `[0.90017, 0.91017]` range to `0.93721` is the
+math-SDPA numerical trajectory (plus a small strict-algorithm delta), not an
+RNG or prefix-sum bug. The old runs used default SDPA; the strict runs use math
+SDPA, so the 8.7 SD comparison is not apples-to-apples.
+
 ## 6. Deterministic fix and verification
 
 The current `step_b1_case.py --deterministic` now does all of:
@@ -131,25 +151,26 @@ The current `step_b1_case.py --deterministic` now does all of:
 - the launcher must set `CUBLAS_WORKSPACE_CONFIG=:4096:8`;
 - `laya/common.py` replaces the two `torch.cumsum` calls in `proper_reward` with
   a deterministic prefix sum over the last dimension (K=5);
-- each `(seed, arm)` entry reseeds all RNGs.
+- each `(seed, arm)` entry calls `reset_arm_seed(seed)` before `build_model`;
+- each epoch uses `make_epoch_case_order(seed * 1000 + epoch)`.
 
 Verification:
 
-- 1 epoch, Native seed 17, two strict runs: **bit-identical** epoch-1 loss
-  `0.93721` and identical full metric dictionaries.
-- 1 epoch, QW-only vs Native-then-QW: identical QW metrics and identical Native
-  metrics.
-- 8 epochs, QW-only vs Native-then-QW: identical QW metrics and identical
-  learned parameters.
+- 8 epochs, Native seed 17, two strict isolated runs: **bit-identical** epoch-1
+  loss `0.92930` and final Macro `0.7859251769464105`.
+- 1 epoch, QW-only vs Native-then-QW: identical QW metrics
+  (`raw_macro=0.5881349458943349`, loss `1.75418`).
+- 8 epochs, QW-only vs Native-then-QW: identical QW metrics
+  (`raw_macro=0.7320184371982933`) and identical learned parameters.
 - Clean 8-epoch seed-17 comparison under the fixed protocol:
 
 | Arm | Macro | Raw NLL | CaseEx | CaseAURC |
 |---|---:|---:|---:|---:|
-| Native | **0.759654** | **0.885471** | 0.2600 | 0.5550 |
-| QW-Lite | 0.722557 | 0.913182 | 0.2800 | 0.5483 |
+| Native | **0.785925** | **0.880552** | 0.2700 | 0.5264 |
+| QW-Lite | 0.732018 | 0.912569 | 0.2300 | 0.6494 |
 
-This is one clean seed. It is **negative** for QW-Lite on Macro/NLL, but it is
-not the 10-seed confirmation and must not be presented as the final result.
+The clean seed-17 gap is **-5.39pp** Macro for QW-Lite. This is one clean seed;
+it is not the final 3-seed/10-seed result.
 
 ## 7. Implications for the fork decision
 
@@ -158,35 +179,36 @@ not the 10-seed confirmation and must not be presented as the final result.
   25% table in `STEP_B1_FACTORIAL.md` Section 6 is **not a valid clean
   comparison** and must not be used as the final evidence.
 - The 3-seed vs 10-seed Native difference is explained by GPU nondeterminism.
-- Under the fixed deterministic protocol, clean seed 17 is Native `0.7597` vs
-  QW-Lite `0.7226` (-3.71pp Macro). The clean result leans negative, but the
+- Under the fixed deterministic protocol, clean seed 17 is Native `0.785925` vs
+  QW-Lite `0.732018` (-5.39pp Macro). The clean result leans negative, but the
   clean 3-seed / 10-seed confirmation has not run yet.
 - The Fork A positive should not be resurrected from the polluted 3-seed run.
   The Fork B conclusion should not be finalized from the polluted 10-seed run.
-  The next required experiment is a clean confirmation with per-arm seeding and
-  strict determinism.
+  The next experiment is the QW-v2 Stage 1 specified in `docs/qw_v2.md`:
+  Native, old QW-Lite, QW-v2 NoPhase, QW-v2 Full, 3 seeds, strict deterministic.
 
 ## 8. Reproduction commands (fixed protocol)
 
 ```bash
 cd /root/autodl-tmp/QML-laya
-CUBLAS_WORKSPACE_CONFIG=:4096:8 CUDA_VISIBLE_DEVICES=0 \
+CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+CUDA_VISIBLE_DEVICES=0 \
 /root/miniconda3/bin/python scripts/step_b1_case.py \
-  --variant v24 --arms native,native_clamped_joint,classical_diff_joint,qcase_noent \
+  --variant v24 --qwv2stage1 \
   --seeds 17,29,43 --epochs 8 --deterministic \
-  --n-cases 250 --per-case --out-dir results/step_b1_clean3
+  --n-cases 250 --per-case --out-dir results/step_b1_qwv2_stage1
 ```
 
-For the 10-seed clean confirmation, use the same command with the full seed list
-and a separate `--out-dir`; the matched classical arm can be added with
-`classical_diff_matched_joint`.
+The four Stage-1 arms are `Native`, old `QW-Lite`, `QW-v2 NoPhase`, and
+`QW-v2 Full`. See `docs/qw_v2.md` for the architecture and Go/No-Go rules.
 
 ## 9. Artifacts
 
 - `results_4090_30seed/repro_rng/` - saved logs and JSONs for the strict,
   legacy, fixed, and clean runs.
 - `scripts/step_b1_case.py` - per-arm seeding, `--arms`, `--legacy-rng`,
-  `--deterministic`, strict deterministic backend control.
+  `--deterministic`, strict deterministic backend control, QW-v2 Stage 1.
+- `src/qw_v2_chiral.py` - `ChiralSemanticQWHead` implementation.
 - `github_Q-laya/laya/common.py` (and remote copy) - deterministic prefix sum.
 - `results_4090_30seed/step_b1_confirm_250.json` - the old 10-seed 25% result
   (invalid for strict comparison).
