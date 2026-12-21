@@ -103,18 +103,28 @@ after seed 17 because it was clearly noncompetitive: Macro 0.7110, Raw NLL
 the Macro gaps are 3.09pp and 1.90pp (both >0.8pp), and NLL / CaseEx / CaseAURC
 all favor QW-Lite.
 
-The 10-seed confirmation run has been started (25% and 10% low data, arms
-Native, Native+clamped, Classical-Diff, QW-Lite, case-level per-case files for
-bootstrap CIs):
+The 10-seed confirmation run has been started. The currently running chain uses
+the requested **1-parameter** `Classical-Diff` arm (arms: Native,
+Native+clamped, Classical-Diff, QW-Lite; per-case files for bootstrap CIs):
 
-- Remote PID: `23938` (25% stage; chained to 10% stage)
+- Remote PID: `23938` (25% stage; chained to 10% stage by PID `23937`)
 - Logs: `/root/step_b1_confirm_250.log`, `/root/step_b1_confirm_100.log`
 - Output: `/root/autodl-tmp/QML-laya/results/step_b1_confirm/`
 - ETA: roughly 5-6 hours total on the 4090
 - Seeds: 17,29,43,59,71,89,101,127,149,173
 
-LOWO and the PennyLane equivalence test are the remaining Fork A stages and are
-not yet complete.
+A separate **5-parameter capacity-matched** `Classical-Diff` 10-seed arm is
+queued to start automatically after PID `23937` finishes (queue PID `24642`):
+
+- Logs: `/root/step_b1_confirm_matched_250.log`, `/root/step_b1_confirm_matched_100.log`
+- Output: `/root/autodl-tmp/QML-laya/results/step_b1_confirm_matched/`
+- ETA: roughly 2 hours after the 1-param chain finishes
+
+The PennyLane equivalence test passes on the remote CPU
+(`max_err=7.456e-13`; see `test_qwlite_pennylane.log`). The 4-fold LOWO execution
+script is written and dry-run verified (`scripts/step_b1_lowo.py`); the 10,000-
+resample paired bootstrap/Holm script is also written
+(`scripts/step_b1_confirm_bootstrap.py`). LOWO training has not started yet.
 
 ## Caveats
 
