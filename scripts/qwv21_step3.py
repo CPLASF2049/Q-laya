@@ -41,6 +41,7 @@ def select_low_data(rows, n_cases, workflow_list):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", default="17,29,43")
+    ap.add_argument("--arms", default="native,classical_3078,qw_v21_noz")
     ap.add_argument("--epochs", type=int, default=8)
     ap.add_argument("--eval-epochs", default="4,6,8")
     ap.add_argument("--base-model", default="/root/autodl-tmp/QML-laya/model")
@@ -50,6 +51,7 @@ def main():
     ap.add_argument("--max-len", type=int, default=512)
     ap.add_argument("--head-max-len", type=int, default=192)
     ap.add_argument("--n-cases", type=int, default=250)
+    ap.add_argument("--anchor-mu", type=float, default=0.25)
     args = ap.parse_args()
 
     set_deterministic()
@@ -66,6 +68,7 @@ def main():
     dev_items, _ = items_from_rows(tok, dev_rows, args.max_len, args.head_max_len)
     calib_items, _ = items_from_rows(tok, calib_rows, args.max_len, args.head_max_len)
     seeds = [int(x) for x in args.seeds.split(",") if x.strip()]
+    arms = tuple(x for x in args.arms.split(",") if x.strip())
     eval_epochs = tuple(int(x) for x in args.eval_epochs.split(",") if x.strip())
     results = []
     print("selected", len(selected_rows), "dev", len(dev_rows), "calib", len(calib_rows), flush=True)
@@ -76,6 +79,8 @@ def main():
             ("classical_3078", "classical_match_3078", "qw_v21"),
             ("qw_v21_noz", "qw_v21_noz", "qw_v21"),
         ):
+            if arm not in arms:
+                continue
             def callback(epoch, model, seed=seed, arm=arm):
                 dev_recs, dev_joints, dev_marg = eval_model(
                     model, tok, dev_items, device, args.max_len, args.head_max_len)
@@ -115,6 +120,7 @@ def main():
                 model, tok, train_items, list(range(len(selected_rows))), seed, args.epochs,
                 device, args.max_len, args.head_max_len, loss_mode=loss_mode,
                 epoch_callback=callback, eval_epochs=eval_epochs,
+                anchor_mu=args.anchor_mu,
             )
             print("SEED_ARM_DONE", seed, arm, flush=True)
     out = Path(args.out)

@@ -447,7 +447,7 @@ def per_case_sufficient(dev_recs, dev_joints):
 
 def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_len, lr=2.5e-5,
               loss_mode="joint", dev_items=None, feature_callback=None,
-              epoch_callback=None, eval_epochs=(4, 6, 8)):
+              epoch_callback=None, eval_epochs=(4, 6, 8), anchor_mu=0.25):
     # optimizer groups
     if loss_mode in ("qw_v2", "qw_v21"):
         head = model.scorer.head
@@ -566,7 +566,7 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
                     if rng_cuda is not None:
                         torch.cuda.set_rng_state(rng_cuda)
                     loss_nat = rlcd_loss(nat_logp, target, mask, qtype, sigma, 4, 0.75, 1.0)
-                    mu = 0.5 if loss_mode == "qw_v2" else 0.25
+                    mu = 0.5 if loss_mode == "qw_v2" else anchor_mu
                     loss = (1.0 - mu) * loss + mu * loss_nat
             elif loss_mode == "joint_native":
                 p = torch.softmax(logits, dim=-1)

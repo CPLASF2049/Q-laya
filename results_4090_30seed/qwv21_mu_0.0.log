@@ -1,0 +1,22 @@
+selected 250 dev 100 calib 100
+EPOCH 1/8 loss=0.92930 time=41.48s peak_vram=22.50GB
+EPOCH 2/8 loss=0.67867 time=40.54s peak_vram=22.50GB
+EPOCH 3/8 loss=0.70845 time=41.02s peak_vram=22.50GB
+EPOCH 4/8 loss=0.68353 time=41.23s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:89: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:92: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "qw_v21_noz", "epoch": 4, "raw_macro": 0.7894419319964063, "raw_nll": 0.8888736917045292, "raw_acc": 0.74, "choice_acc": 0.7733333333333333, "score_qwk": 0.814992462655886, "noul_acc": 0.78, "hard_ece": 0.02989481147136251, "case_exact": 0.25, "case_aurc": 0.5452905987014499, "stats": {"t_eff": [0.09179, 0.10598, 0.07305], "std_phi": 0.02002, "std_v": 0.0, "beta_sem": -0.02391, "score_chiral_slope": -0.03052}}
+EPOCH 5/8 loss=0.62113 time=41.18s peak_vram=22.50GB
+EPOCH 6/8 loss=0.63368 time=41.65s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:92: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "qw_v21_noz", "epoch": 6, "raw_macro": 0.7844333809950684, "raw_nll": 0.8671254416383192, "raw_acc": 0.746, "choice_acc": 0.7733333333333333, "score_qwk": 0.7866334763185385, "noul_acc": 0.7933333333333333, "hard_ece": 0.04545543219916346, "case_exact": 0.3100000023841858, "case_aurc": 0.46832646424589824, "stats": {"t_eff": [0.0963, 0.13001, 0.07327], "std_phi": 0.02012, "std_v": 0.0, "beta_sem": -0.02821, "score_chiral_slope": -0.03085}}
+EPOCH 7/8 loss=0.61881 time=41.39s peak_vram=22.50GB
+EPOCH 8/8 loss=0.65092 time=41.51s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:92: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "qw_v21_noz", "epoch": 8, "raw_macro": 0.7684398992978999, "raw_nll": 0.8696773129674086, "raw_acc": 0.726, "choice_acc": 0.7533333333333333, "score_qwk": 0.8053196978936998, "noul_acc": 0.7466666666666667, "hard_ece": 0.05924815257094443, "case_exact": 0.36000001430511475, "case_aurc": 0.37593383544167547, "stats": {"t_eff": [0.09738, 0.13583, 0.07311], "std_phi": 0.01899, "std_v": 0.0, "beta_sem": -0.02885, "score_chiral_slope": -0.02907}}
+SEED_ARM_DONE 17 qw_v21_noz
+STEP3_DONE
