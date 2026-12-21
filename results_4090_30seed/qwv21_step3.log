@@ -1,0 +1,166 @@
+selected 250 dev 100 calib 100
+EPOCH 1/8 loss=0.92930 time=41.71s peak_vram=22.50GB
+EPOCH 2/8 loss=0.68076 time=38.65s peak_vram=22.50GB
+EPOCH 3/8 loss=0.71159 time=39.18s peak_vram=22.50GB
+EPOCH 4/8 loss=0.67958 time=39.38s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:84: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "native", "epoch": 4, "raw_macro": 0.7920613920114313, "raw_nll": 0.8973930996146571, "raw_acc": 0.73, "choice_acc": 0.7933333333333333, "score_qwk": 0.7895175093676273, "noul_acc": 0.7933333333333333, "hard_ece": 0.04586315087883174, "case_exact": 0.25, "case_aurc": 0.5672340240512427, "stats": {}}
+EPOCH 5/8 loss=0.61567 time=39.30s peak_vram=22.50GB
+EPOCH 6/8 loss=0.65175 time=39.57s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "native", "epoch": 6, "raw_macro": 0.7998845065881076, "raw_nll": 0.8743207558959912, "raw_acc": 0.75, "choice_acc": 0.7733333333333333, "score_qwk": 0.8263201864309897, "noul_acc": 0.8, "hard_ece": 0.0478261263796035, "case_exact": 0.30000001192092896, "case_aurc": 0.5193456739418962, "stats": {}}
+EPOCH 7/8 loss=0.62095 time=39.55s peak_vram=22.50GB
+EPOCH 8/8 loss=0.65454 time=39.68s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "native", "epoch": 8, "raw_macro": 0.7859251769464105, "raw_nll": 0.8805515920677927, "raw_acc": 0.732, "choice_acc": 0.7866666666666666, "score_qwk": 0.7977755308392316, "noul_acc": 0.7733333333333333, "hard_ece": 0.03717097713194519, "case_exact": 0.27000001072883606, "case_aurc": 0.5263624760117618, "stats": {}}
+SEED_ARM_DONE 17 native
+EPOCH 1/8 loss=0.92930 time=39.71s peak_vram=22.50GB
+EPOCH 2/8 loss=0.68225 time=40.55s peak_vram=22.50GB
+EPOCH 3/8 loss=0.70385 time=40.83s peak_vram=22.50GB
+EPOCH 4/8 loss=0.67645 time=41.09s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "classical_3078", "epoch": 4, "raw_macro": 0.7851121433718132, "raw_nll": 0.8934523244487255, "raw_acc": 0.72, "choice_acc": 0.78, "score_qwk": 0.7953364301154394, "noul_acc": 0.78, "hard_ece": 0.04222108143718092, "case_exact": 0.25999999046325684, "case_aurc": 0.5454679480284267, "stats": {"eps_eff": [0.00666, 0.07322, 0.01128], "res_scale": 0.07178, "gate_bias": -0.02893, "single_linear": true}}
+EPOCH 5/8 loss=0.62349 time=40.91s peak_vram=22.50GB
+EPOCH 6/8 loss=0.64870 time=41.14s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "classical_3078", "epoch": 6, "raw_macro": 0.7917373119800458, "raw_nll": 0.8765492870340718, "raw_acc": 0.736, "choice_acc": 0.7866666666666666, "score_qwk": 0.8152119359401377, "noul_acc": 0.7733333333333333, "hard_ece": 0.06296923090089065, "case_exact": 0.3100000023841858, "case_aurc": 0.48662330422586536, "stats": {"eps_eff": [0.01476, 0.07165, 0.01005], "res_scale": 0.07204, "gate_bias": -0.02874, "single_linear": true}}
+EPOCH 7/8 loss=0.63017 time=41.31s peak_vram=22.50GB
+EPOCH 8/8 loss=0.65457 time=41.22s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "classical_3078", "epoch": 8, "raw_macro": 0.7845361268786438, "raw_nll": 0.876389478277313, "raw_acc": 0.732, "choice_acc": 0.7733333333333333, "score_qwk": 0.8269417139692649, "noul_acc": 0.7533333333333333, "hard_ece": 0.04667154207954412, "case_exact": 0.30000001192092896, "case_aurc": 0.4788332126780267, "stats": {"eps_eff": [0.01507, 0.06962, 0.00951], "res_scale": 0.07216, "gate_bias": -0.02865, "single_linear": true}}
+SEED_ARM_DONE 17 classical_3078
+EPOCH 1/8 loss=0.92930 time=39.90s peak_vram=22.50GB
+EPOCH 2/8 loss=0.67816 time=41.06s peak_vram=22.50GB
+EPOCH 3/8 loss=0.71323 time=41.42s peak_vram=22.50GB
+EPOCH 4/8 loss=0.67124 time=41.68s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "qw_v21_noz", "epoch": 4, "raw_macro": 0.7781963939539698, "raw_nll": 0.8916410418135554, "raw_acc": 0.728, "choice_acc": 0.7733333333333333, "score_qwk": 0.7879225151952425, "noul_acc": 0.7733333333333333, "hard_ece": 0.05272902383806846, "case_exact": 0.23000000417232513, "case_aurc": 0.6095232430265363, "stats": {"t_eff": [0.09668, 0.10197, 0.06111], "std_phi": 0.02177, "std_v": 0.0, "beta_sem": -0.0399, "score_chiral_slope": -0.03313}}
+EPOCH 5/8 loss=0.61569 time=41.41s peak_vram=22.50GB
+EPOCH 6/8 loss=0.63591 time=41.79s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "qw_v21_noz", "epoch": 6, "raw_macro": 0.7905105784321697, "raw_nll": 0.8752991586620221, "raw_acc": 0.746, "choice_acc": 0.7933333333333333, "score_qwk": 0.8048650686298424, "noul_acc": 0.7733333333333333, "hard_ece": 0.06006382514695612, "case_exact": 0.3199999928474426, "case_aurc": 0.5252288932984798, "stats": {"t_eff": [0.1077, 0.12199, 0.06149], "std_phi": 0.02139, "std_v": 0.0, "beta_sem": -0.05066, "score_chiral_slope": -0.0326}}
+EPOCH 7/8 loss=0.62917 time=41.74s peak_vram=22.50GB
+EPOCH 8/8 loss=0.64178 time=41.76s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "qw_v21_noz", "epoch": 8, "raw_macro": 0.7726694997299418, "raw_nll": 0.8804922682533545, "raw_acc": 0.722, "choice_acc": 0.7866666666666666, "score_qwk": 0.7913418325231587, "noul_acc": 0.74, "hard_ece": 0.054881378215905094, "case_exact": 0.27000001072883606, "case_aurc": 0.5481284078480139, "stats": {"t_eff": [0.1078, 0.12546, 0.06103], "std_phi": 0.02124, "std_v": 0.0, "beta_sem": -0.05068, "score_chiral_slope": -0.03231}}
+SEED_ARM_DONE 17 qw_v21_noz
+EPOCH 1/8 loss=0.88154 time=39.58s peak_vram=21.88GB
+EPOCH 2/8 loss=0.83014 time=39.27s peak_vram=22.50GB
+EPOCH 3/8 loss=0.78295 time=40.43s peak_vram=22.50GB
+EPOCH 4/8 loss=0.77421 time=39.84s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 29, "arm": "native", "epoch": 4, "raw_macro": 0.6608259356810718, "raw_nll": 0.9891655532109931, "raw_acc": 0.626, "choice_acc": 0.68, "score_qwk": 0.6024778070432153, "noul_acc": 0.7, "hard_ece": 0.048979778317342626, "case_exact": 0.15000000596046448, "case_aurc": 0.6913853580167836, "stats": {}}
+EPOCH 5/8 loss=0.75437 time=39.49s peak_vram=22.50GB
+EPOCH 6/8 loss=0.72457 time=39.66s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 29, "arm": "native", "epoch": 6, "raw_macro": 0.6549284837829422, "raw_nll": 0.9897352680050685, "raw_acc": 0.614, "choice_acc": 0.6866666666666666, "score_qwk": 0.5714521180154937, "noul_acc": 0.7066666666666667, "hard_ece": 0.04766726808450254, "case_exact": 0.15000000596046448, "case_aurc": 0.7153055315956566, "stats": {}}
+EPOCH 7/8 loss=0.70025 time=39.73s peak_vram=22.50GB
+EPOCH 8/8 loss=0.78537 time=39.38s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 29, "arm": "native", "epoch": 8, "raw_macro": 0.6660634985568511, "raw_nll": 0.9868221268093668, "raw_acc": 0.638, "choice_acc": 0.7066666666666667, "score_qwk": 0.6181904956705531, "noul_acc": 0.6733333333333333, "hard_ece": 0.03764036872311459, "case_exact": 0.20999999344348907, "case_aurc": 0.6156373135102351, "stats": {}}
+SEED_ARM_DONE 29 native
+EPOCH 1/8 loss=0.88154 time=39.58s peak_vram=21.88GB
+EPOCH 2/8 loss=0.81474 time=40.62s peak_vram=22.50GB
+EPOCH 3/8 loss=0.75364 time=41.78s peak_vram=22.50GB
+EPOCH 4/8 loss=0.73172 time=41.27s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 29, "arm": "classical_3078", "epoch": 4, "raw_macro": 0.6461915506765036, "raw_nll": 0.9777392640198443, "raw_acc": 0.648, "choice_acc": 0.7133333333333334, "score_qwk": 0.5385746520295109, "noul_acc": 0.6866666666666666, "hard_ece": 0.048649125930797586, "case_exact": 0.1599999964237213, "case_aurc": 0.689282646447452, "stats": {"eps_eff": [0.02769, 0.08792, 0.03442], "res_scale": 0.07252, "gate_bias": -0.02727, "single_linear": true}}
+EPOCH 5/8 loss=0.73079 time=40.88s peak_vram=22.50GB
+EPOCH 6/8 loss=0.68403 time=40.88s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 29, "arm": "classical_3078", "epoch": 6, "raw_macro": 0.7028763389744564, "raw_nll": 0.9364988324456135, "raw_acc": 0.654, "choice_acc": 0.7, "score_qwk": 0.6886290169233695, "noul_acc": 0.72, "hard_ece": 0.07624037210483299, "case_exact": 0.20000000298023224, "case_aurc": 0.6351794818537644, "stats": {"eps_eff": [0.01954, 0.08254, 0.01754], "res_scale": 0.07256, "gate_bias": -0.02726, "single_linear": true}}
+EPOCH 7/8 loss=0.66046 time=41.23s peak_vram=22.50GB
+EPOCH 8/8 loss=0.71040 time=40.73s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 29, "arm": "classical_3078", "epoch": 8, "raw_macro": 0.73458734667157, "raw_nll": 0.9192346469537002, "raw_acc": 0.69, "choice_acc": 0.72, "score_qwk": 0.7370953733480434, "noul_acc": 0.7466666666666667, "hard_ece": 0.04371190337916078, "case_exact": 0.20999999344348907, "case_aurc": 0.595338843585148, "stats": {"eps_eff": [0.01851, 0.08047, 0.01568], "res_scale": 0.07258, "gate_bias": -0.02724, "single_linear": true}}
+SEED_ARM_DONE 29 classical_3078
+EPOCH 1/8 loss=0.88154 time=39.50s peak_vram=21.88GB
+EPOCH 2/8 loss=0.83908 time=41.22s peak_vram=22.50GB
+EPOCH 3/8 loss=0.78450 time=42.30s peak_vram=22.50GB
+EPOCH 4/8 loss=0.78825 time=41.73s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 29, "arm": "qw_v21_noz", "epoch": 4, "raw_macro": 0.6650692101896011, "raw_nll": 0.978076280359079, "raw_acc": 0.636, "choice_acc": 0.6933333333333334, "score_qwk": 0.5952076305688031, "noul_acc": 0.7066666666666667, "hard_ece": 0.05844225752095042, "case_exact": 0.2199999988079071, "case_aurc": 0.6604756692527987, "stats": {"t_eff": [0.08669, 0.01155, 0.11877], "std_phi": 0.00057, "std_v": 0.0, "beta_sem": 0.00893, "score_chiral_slope": -0.00084}}
+EPOCH 5/8 loss=0.75808 time=41.20s peak_vram=22.50GB
+EPOCH 6/8 loss=0.76271 time=41.39s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 29, "arm": "qw_v21_noz", "epoch": 6, "raw_macro": 0.6675665212391522, "raw_nll": 0.9725922430731664, "raw_acc": 0.632, "choice_acc": 0.68, "score_qwk": 0.6093662303841232, "noul_acc": 0.7133333333333334, "hard_ece": 0.056429832838231685, "case_exact": 0.18000000715255737, "case_aurc": 0.6983794847339668, "stats": {"t_eff": [0.08441, 0.02123, 0.11067], "std_phi": 0.00153, "std_v": 0.0, "beta_sem": 0.00869, "score_chiral_slope": -0.00231}}
+EPOCH 7/8 loss=0.71262 time=41.64s peak_vram=22.50GB
+EPOCH 8/8 loss=0.77967 time=41.05s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 29, "arm": "qw_v21_noz", "epoch": 8, "raw_macro": 0.6731989205938786, "raw_nll": 0.9680890025343402, "raw_acc": 0.638, "choice_acc": 0.6733333333333333, "score_qwk": 0.632930095114969, "noul_acc": 0.7133333333333334, "hard_ece": 0.05391570564198494, "case_exact": 0.18000000715255737, "case_aurc": 0.7237642972496782, "stats": {"t_eff": [0.08532, 0.02404, 0.106], "std_phi": 0.00249, "std_v": 0.0, "beta_sem": 0.00759, "score_chiral_slope": -0.00376}}
+SEED_ARM_DONE 29 qw_v21_noz
+EPOCH 1/8 loss=0.85314 time=39.63s peak_vram=21.88GB
+EPOCH 2/8 loss=0.74375 time=39.62s peak_vram=21.88GB
+EPOCH 3/8 loss=0.70693 time=39.26s peak_vram=22.50GB
+EPOCH 4/8 loss=0.62792 time=39.73s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 43, "arm": "native", "epoch": 4, "raw_macro": 0.7709981167608286, "raw_nll": 0.8902024123556778, "raw_acc": 0.724, "choice_acc": 0.7733333333333333, "score_qwk": 0.7796610169491526, "noul_acc": 0.76, "hard_ece": 0.023937167341514937, "case_exact": 0.23999999463558197, "case_aurc": 0.5985572802552028, "stats": {}}
+EPOCH 5/8 loss=0.61141 time=39.54s peak_vram=22.50GB
+EPOCH 6/8 loss=0.59519 time=39.55s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 43, "arm": "native", "epoch": 6, "raw_macro": 0.7898253150057274, "raw_nll": 0.8767967258221852, "raw_acc": 0.74, "choice_acc": 0.7866666666666666, "score_qwk": 0.8228092783505154, "noul_acc": 0.76, "hard_ece": 0.04664303727003734, "case_exact": 0.30000001192092896, "case_aurc": 0.4955297709433607, "stats": {}}
+EPOCH 7/8 loss=0.62575 time=39.47s peak_vram=22.50GB
+EPOCH 8/8 loss=0.63465 time=39.83s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 43, "arm": "native", "epoch": 8, "raw_macro": 0.778512361072627, "raw_nll": 0.8713347060831474, "raw_acc": 0.73, "choice_acc": 0.7733333333333333, "score_qwk": 0.8222037498845479, "noul_acc": 0.74, "hard_ece": 0.05309229516457688, "case_exact": 0.2800000011920929, "case_aurc": 0.5194959539678505, "stats": {}}
+SEED_ARM_DONE 43 native
+EPOCH 1/8 loss=0.85314 time=39.63s peak_vram=21.88GB
+EPOCH 2/8 loss=0.74848 time=40.88s peak_vram=21.88GB
+EPOCH 3/8 loss=0.70086 time=40.77s peak_vram=22.50GB
+EPOCH 4/8 loss=0.61560 time=40.98s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 43, "arm": "classical_3078", "epoch": 4, "raw_macro": 0.7618796414578428, "raw_nll": 0.8863448551809415, "raw_acc": 0.71, "choice_acc": 0.7866666666666666, "score_qwk": 0.758972257706862, "noul_acc": 0.74, "hard_ece": 0.030706638236757084, "case_exact": 0.23999999463558197, "case_aurc": 0.6067077027345258, "stats": {"eps_eff": [0.01676, 0.10066, 0.0], "res_scale": 0.12779, "gate_bias": 0.02509, "single_linear": true}}
+EPOCH 5/8 loss=0.60537 time=41.24s peak_vram=22.50GB
+EPOCH 6/8 loss=0.58494 time=40.88s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 43, "arm": "classical_3078", "epoch": 6, "raw_macro": 0.7672223231039283, "raw_nll": 0.8863072680940507, "raw_acc": 0.732, "choice_acc": 0.7866666666666666, "score_qwk": 0.761666969311785, "noul_acc": 0.7533333333333333, "hard_ece": 0.05824127538188216, "case_exact": 0.2800000011920929, "case_aurc": 0.5186770059210769, "stats": {"eps_eff": [0.01187, 0.08506, 0.0], "res_scale": 0.13966, "gate_bias": 0.03741, "single_linear": true}}
+EPOCH 7/8 loss=0.61210 time=40.89s peak_vram=22.50GB
+EPOCH 8/8 loss=0.64042 time=40.98s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 43, "arm": "classical_3078", "epoch": 8, "raw_macro": 0.7574860580889108, "raw_nll": 0.8715956583055158, "raw_acc": 0.722, "choice_acc": 0.76, "score_qwk": 0.7657915076000656, "noul_acc": 0.7466666666666667, "hard_ece": 0.0632263923251425, "case_exact": 0.2800000011920929, "case_aurc": 0.5092655024622691, "stats": {"eps_eff": [0.00971, 0.08423, 0.0], "res_scale": 0.13971, "gate_bias": 0.03746, "single_linear": true}}
+SEED_ARM_DONE 43 classical_3078
+EPOCH 1/8 loss=0.85314 time=39.63s peak_vram=21.88GB
+EPOCH 2/8 loss=0.74370 time=41.57s peak_vram=21.88GB
+EPOCH 3/8 loss=0.70704 time=40.90s peak_vram=22.50GB
+EPOCH 4/8 loss=0.61691 time=41.46s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 43, "arm": "qw_v21_noz", "epoch": 4, "raw_macro": 0.7637216355785424, "raw_nll": 0.8871678540308784, "raw_acc": 0.718, "choice_acc": 0.78, "score_qwk": 0.7844982400689606, "noul_acc": 0.7266666666666667, "hard_ece": 0.04462154782542405, "case_exact": 0.27000001072883606, "case_aurc": 0.5698261213939709, "stats": {"t_eff": [0.08719, 0.19414, 0.05844], "std_phi": 0.00647, "std_v": 0.0, "beta_sem": -0.01909, "score_chiral_slope": 0.00971}}
+EPOCH 5/8 loss=0.60653 time=41.24s peak_vram=22.50GB
+EPOCH 6/8 loss=0.59796 time=39.77s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 43, "arm": "qw_v21_noz", "epoch": 6, "raw_macro": 0.779947896906695, "raw_nll": 0.8877119872579907, "raw_acc": 0.732, "choice_acc": 0.7866666666666666, "score_qwk": 0.8065103573867517, "noul_acc": 0.7466666666666667, "hard_ece": 0.05963413635965349, "case_exact": 0.30000001192092896, "case_aurc": 0.5172708864447988, "stats": {"t_eff": [0.07977, 0.2, 0.05426], "std_phi": 0.0002, "std_v": 0.0, "beta_sem": -0.02248, "score_chiral_slope": -3e-05}}
+EPOCH 7/8 loss=0.60144 time=41.50s peak_vram=22.50GB
+EPOCH 8/8 loss=0.63140 time=41.30s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:87: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 43, "arm": "qw_v21_noz", "epoch": 8, "raw_macro": 0.7481652249842378, "raw_nll": 0.8752507018245547, "raw_acc": 0.706, "choice_acc": 0.7666666666666667, "score_qwk": 0.7578290082860467, "noul_acc": 0.72, "hard_ece": 0.07178468815127431, "case_exact": 0.2800000011920929, "case_aurc": 0.5200779997599314, "stats": {"t_eff": [0.07673, 0.2, 0.05386], "std_phi": 0.00152, "std_v": 0.0, "beta_sem": -0.02243, "score_chiral_slope": 0.00224}}
+SEED_ARM_DONE 43 qw_v21_noz
+STEP3_DONE
