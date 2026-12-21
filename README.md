@@ -42,6 +42,16 @@
 > to Gate 1 and no new circuit was developed. See
 > [`results_4090_30seed/GATE0_REPORT.md`](results_4090_30seed/GATE0_REPORT.md).
 
+> **Q-Case Step A-2 (2026-12-21):** residual PMI is non-zero (mean residual
+> ratio 0.4634 on Native-continued, 0.5293 on 4-epoch Native). On the less
+> saturated 4-epoch base, `QCase_L1_ResPMI` gains +0.217pp MacroPrimary /
+> +1.85pp Case Exact / -0.0103 CaseAURC (MAP) over Base, but has worse ECE;
+> Classical-CRF with the same residual energy is close. On the saturated
+> Native-continued base the gain disappears/negative. Soft gate, per-type t
+> and L2 do not improve on L1. This supports only a 25%-low-data Step B, not a
+> full high-saturation Q-Case push. See
+> [`results_4090_30seed/STEP_A2_REPORT.md`](results_4090_30seed/STEP_A2_REPORT.md).
+
 ## System Overview
 
 Q-Laya is a research system that extends [Laya](https://huggingface.co/convaiinnovations/laya), a 421M-parameter non-autoregressive "System 1" decision model, with a small trainable **quantum residual head**. The system keeps Laya's one-forward-pass interface and original Native decision path, then adds a parallel 8-qubit variational circuit whose output is blended into the Native score through a learned gate.

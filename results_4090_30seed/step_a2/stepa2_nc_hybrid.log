@@ -1,0 +1,50 @@
+[5/30] processed results/stage_b_native_continued/native_continued/seed_173/records.pt
+[10/30] processed results/stage_b_native_continued/native_continued/seed_281/records.pt
+[15/30] processed results/stage_b_native_continued/native_continued/seed_389/records.pt
+[20/30] processed results/stage_b_native_continued/native_continued/seed_509/records.pt
+[25/30] processed results/stage_b_native_continued/native_continued/seed_653/records.pt
+[30/30] processed results/stage_b_native_continued/native_continued/seed_89/records.pt
+
+Diagnostic: mean ||dPMI||_F / ||PMI_gold||_F = 0.4634 (select_obj=hybrid_nll, seeds=30)
+
+=== Step A-2 Results (decode=marg) ===
+Model                  Macro  Overall      QWK   CaseEx      NLL      ECE  CaseAURC
+-----------------------------------------------------------------------------------
+Base                  0.8215   0.7923   0.8392   0.3873   0.8340   0.1508    0.4276
+CRF_MargPMI           0.8213   0.7922   0.8392   0.3868   0.8346   0.1471    0.4253
+CRF_ResPMI            0.8209   0.7922   0.8384   0.3868   0.8338   0.1477    0.4307
+QCase_L1_ResPMI       0.8208   0.7920   0.8381   0.3833   0.8330   0.1559    0.4312
+QCase_L1_SoftGate     0.8213   0.7929   0.8387   0.3838   0.8328   0.1589    0.4309
+QCase_L1_PerType      0.8213   0.7931   0.8389   0.3837   0.8324   0.1614    0.4304
+QCase_L2_ResPMI       0.8214   0.7929   0.8389   0.3838   0.8328   0.1590    0.4308
+QCase_NoEnt           0.8216   0.7928   0.8395   0.3878   0.8333   0.1599    0.4283
+
+Paired Deltas vs Base (decode=marg, mean +/- seed SD):
+  CRF_MargPMI       : dMacro=-0.020pp (+/-0.154) | dCaseEx=-0.050pp (+/-0.568) | dNLL=+0.00067 | dECE=-0.00374 | dCaseAURC=-0.00235
+  CRF_ResPMI        : dMacro=-0.066pp (+/-0.402) | dCaseEx=-0.050pp (+/-1.247) | dNLL=-0.00021 | dECE=-0.00315 | dCaseAURC=+0.00304
+  QCase_L1_ResPMI   : dMacro=-0.076pp (+/-0.282) | dCaseEx=-0.400pp (+/-0.800) | dNLL=-0.00096 | dECE=+0.00509 | dCaseAURC=+0.00357
+  QCase_L1_SoftGate : dMacro=-0.021pp (+/-0.404) | dCaseEx=-0.350pp (+/-0.914) | dNLL=-0.00112 | dECE=+0.00812 | dCaseAURC=+0.00329
+  QCase_L1_PerType  : dMacro=-0.025pp (+/-0.381) | dCaseEx=-0.367pp (+/-1.140) | dNLL=-0.00152 | dECE=+0.01062 | dCaseAURC=+0.00282
+  QCase_L2_ResPMI   : dMacro=-0.018pp (+/-0.399) | dCaseEx=-0.350pp (+/-0.932) | dNLL=-0.00112 | dECE=+0.00820 | dCaseAURC=+0.00322
+  QCase_NoEnt       : dMacro=+0.009pp (+/-0.071) | dCaseEx=+0.050pp (+/-0.472) | dNLL=-0.00071 | dECE=+0.00913 | dCaseAURC=+0.00064
+
+=== Step A-2 Results (decode=map) ===
+Model                  Macro  Overall      QWK   CaseEx      NLL      ECE  CaseAURC
+-----------------------------------------------------------------------------------
+Base                  0.8215   0.7923   0.8392   0.3873   0.8340   0.1508    0.4276
+CRF_MargPMI           0.8217   0.7920   0.8388   0.3895   0.8346   0.1466    0.4243
+CRF_ResPMI            0.8209   0.7922   0.8392   0.3942   0.8338   0.1471    0.4263
+QCase_L1_ResPMI       0.8206   0.7921   0.8407   0.3920   0.8330   0.1552    0.4256
+QCase_L1_SoftGate     0.8198   0.7918   0.8407   0.3902   0.8328   0.1577    0.4265
+QCase_L1_PerType      0.8198   0.7920   0.8410   0.3890   0.8324   0.1597    0.4276
+QCase_L2_ResPMI       0.8199   0.7920   0.8408   0.3912   0.8328   0.1579    0.4254
+QCase_NoEnt           0.8216   0.7928   0.8395   0.3878   0.8333   0.1599    0.4283
+
+Paired Deltas vs Base (decode=map, mean +/- seed SD):
+  CRF_MargPMI       : dMacro=+0.012pp (+/-0.318) | dCaseEx=+0.217pp (+/-0.963) | dNLL=+0.00067 | dECE=-0.00419 | dCaseAURC=-0.00333
+  CRF_ResPMI        : dMacro=-0.066pp (+/-0.444) | dCaseEx=+0.683pp (+/-1.369) | dNLL=-0.00021 | dECE=-0.00372 | dCaseAURC=-0.00130
+  QCase_L1_ResPMI   : dMacro=-0.095pp (+/-0.351) | dCaseEx=+0.467pp (+/-1.125) | dNLL=-0.00096 | dECE=+0.00441 | dCaseAURC=-0.00201
+  QCase_L1_SoftGate : dMacro=-0.176pp (+/-0.347) | dCaseEx=+0.283pp (+/-1.085) | dNLL=-0.00112 | dECE=+0.00689 | dCaseAURC=-0.00114
+  QCase_L1_PerType  : dMacro=-0.178pp (+/-0.332) | dCaseEx=+0.167pp (+/-1.135) | dNLL=-0.00152 | dECE=+0.00893 | dCaseAURC=+0.00002
+  QCase_L2_ResPMI   : dMacro=-0.160pp (+/-0.360) | dCaseEx=+0.383pp (+/-1.116) | dNLL=-0.00112 | dECE=+0.00713 | dCaseAURC=-0.00219
+  QCase_NoEnt       : dMacro=+0.009pp (+/-0.071) | dCaseEx=+0.050pp (+/-0.472) | dNLL=-0.00071 | dECE=+0.00913 | dCaseAURC=+0.00064
