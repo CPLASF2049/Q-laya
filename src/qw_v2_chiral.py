@@ -31,6 +31,8 @@ class ChiralSemanticQWHead(nn.Module):
 
         if use_sem_graph:
             self.beta_sem_raw = nn.Parameter(torch.tensor(0.0))
+        self.last_phi = None
+        self.last_phi_mask = None
 
     def optimizer_param_groups(self, phase_lr=2e-4, scalar_lr=1e-3, phase_wd=0.1):
         phase_decay, phase_no_decay, scalars = [], [], []
@@ -78,6 +80,8 @@ class ChiralSemanticQWHead(nn.Module):
         return W / torch.sqrt(deg * deg.transpose(-1, -2))
 
     def forward(self, z, native_logits, mask, qtype_ids, warmup_scale=1.0):
+        self.last_phi = None
+        self.last_phi_mask = None
         B, M, K, _ = z.shape
         masked_logits = native_logits.masked_fill(~mask, -1e9)
         native_log_probs = torch.log_softmax(masked_logits, dim=-1)
@@ -93,6 +97,8 @@ class ChiralSemanticQWHead(nn.Module):
             k_pos = torch.arange(K, device=z.device, dtype=z.dtype).view(1, 1, K)
             is_score = (qtype_ids == 1).to(z.dtype).unsqueeze(-1)
             phi = (phi + is_score * torch.tanh(self.score_chiral_slope) * 0.5 * k_pos) * mask.to(z.dtype)
+            self.last_phi = phi.detach()
+            self.last_phi_mask = mask
             psi0 = torch.complex(amp0 * torch.cos(phi), amp0 * torch.sin(phi))
         else:
             psi0 = torch.complex(amp0, torch.zeros_like(amp0))

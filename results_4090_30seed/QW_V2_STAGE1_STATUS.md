@@ -7,6 +7,14 @@ results are in `QW_V2_STAGE1_REPORT.md`. The run produced no NaN after the
 masked-log fix; QW-v2 was stable and beat Native on mean Macro/Raw NLL, but won
 only 1/3 seeds on Macro, so the pre-declared Go/No-Go rule is not met.
 
+**Post-hoc (2026-12-22 01:05):** seed29 Native and QW-v2 are not loss-aligned
+during warmup (Native `0.88154/0.83014`, QW-v2 `0.91610/0.82121`). Cause: the
+double RLCD warmup loss draws two independent noise samples. The spec's
+"Native-equivalent warmup" claim does not hold for stochastic RLCD. Code now
+uses a single RLCD during warmup, reseeds after `build_model`, and logs
+`std_phi`; `std_phi` for the completed run is unrecoverable because the model
+was not saved. See report Section 7.
+
 ## Launch
 
 Remote project `/root/autodl-tmp/QML-laya`. Current Process PID `48838` (Python

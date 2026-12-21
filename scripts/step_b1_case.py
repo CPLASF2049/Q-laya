@@ -258,6 +258,31 @@ def eval_model(model, tok, items, device, max_len, head_max_len, batch_cases=2):
     return recs, joint_list, torch.cat(marg_list, dim=0)
 
 
+def phase_std(model, tok, items, device, max_len, head_max_len, batch_cases=2):
+    """Standard deviation of learned phases over valid question-option slots."""
+    head = getattr(model.scorer, "head", None)
+    if head is None or not hasattr(head, "last_phi"):
+        return None
+    was_training = model.training
+    model.eval()
+    vals = []
+    with torch.no_grad():
+        for start in range(0, len(items), batch_cases * 5):
+            chunk = items[start:start + batch_cases * 5]
+            batch = collate_items([[encode_item(tok, it, max_len, head_max_len) for it in chunk]],
+                                  tok.pad_token_id)
+            _forward(model, batch, device, amp=False, detach_encoder=False)
+            phi = getattr(head, "last_phi", None)
+            pmask = getattr(head, "last_phi_mask", None)
+            if phi is not None and pmask is not None:
+                vals.append(phi[pmask].detach().cpu().flatten())
+    if was_training:
+        model.train()
+        if hasattr(model, "act_head"):
+            model.act_head.eval()
+    return float(torch.cat(vals).std()) if vals else None
+
+
 def summarize_arm(dev_recs, calib_recs, dev_joints, T_soft, T_hard):
     raw = metrics_for_records(dev_recs, [1.0, 1.0, 1.0])
     soft_recs = [(q, np.asarray(z) / float(T_soft[int(q)]), t, k) for q, z, t, k in dev_recs]
@@ -413,11 +438,12 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
             slope = float(head.score_chiral_slope.detach().cpu()) if hasattr(head, "score_chiral_slope") else None
             slope_tanh = float(torch.tanh(head.score_chiral_slope).detach().cpu()) if hasattr(head, "score_chiral_slope") else None
         val_nll = _val_nll()
+        std_phi = phase_std(model, tok, dev_items, device, max_len, head_max_len) if dev_items is not None else None
         print("TRACE", json.dumps({
             "label": label, "seed": seed, "epoch": epoch, "warmup_scale": warmup,
             "t_eff": t_eff, "t_eff_unit": t_eff_unit, "beta_sem": beta_sem,
             "score_chiral_slope": slope, "score_chiral_slope_tanh": slope_tanh,
-            "val_nll": val_nll,
+            "val_nll": val_nll, "std_phi": std_phi,
         }, ensure_ascii=False), flush=True)
         model.train()
         if hasattr(model, "act_head"):
@@ -454,8 +480,12 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
                 nat_logp = getattr(model.scorer, "last_native_log_probs", None)
                 if nat_logp is None:
                     raise RuntimeError("QW-v2 anchor loss requires last_native_log_probs")
-                loss = 0.5 * loss + 0.5 * rlcd_loss(
-                    nat_logp, target, mask, qtype, sigma, 4, 0.75, 1.0)
+                # During warmup the QW head is inactive. A 0.5+0.5 average would
+                # draw a second independent RLCD noise sample and is not
+                # equivalent to Native; use the single native RLCD instead.
+                if warmup > 0.0:
+                    loss = 0.5 * loss + 0.5 * rlcd_loss(
+                        nat_logp, target, mask, qtype, sigma, 4, 0.75, 1.0)
             elif loss_mode == "joint_native":
                 p = torch.softmax(logits, dim=-1)
                 if p.shape[-1] < 5:
@@ -600,6 +630,10 @@ def main():
                          "qw_v2_nophase": "qw_v2",
                          "qw_v2_full": "qw_v2"}.get(arm, "joint")
             model, tok, cfg = build_model(args.base_model, kind, seed, device)
+            # Head construction consumes the global torch RNG; reset again so
+            # every arm enters training with the same dropout/noise stream.
+            if not args.legacy_rng:
+                reset_arm_seed(seed)
             model = train_one(model, tok, train_items, list(range(len(selected_rows))),
                               seed, args.epochs, device, args.max_len, args.head_max_len,
                               loss_mode=loss_mode, dev_items=dev_items)

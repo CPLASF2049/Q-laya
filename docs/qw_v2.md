@@ -222,3 +222,10 @@ masked positions, which poisons all parameter gradients. The implemented
 `src/qw_v2_chiral.py` therefore adds `probs = probs.clamp_min(1e-8)` after
 normalization and before `torch.log`. The failed Stage-1 run and the gradient
 diagnosis are recorded in `results_4090_30seed/QW_V2_STAGE1_STATUS.md`.
+
+**Implementation note 2 (2026-12-22):** at `warmup_scale=0`, the stated
+`0.5*RLCD(qw)+0.5*RLCD(nat)` does not equal Native when `rlcd_loss` is
+stochastic: the two calls draw independent exploration noise. The implemented
+`step_b1_case.py` uses a single native RLCD during warmup, and calls
+`reset_arm_seed(seed)` again after `build_model` so head-construction RNG
+consumption cannot shift the training dropout/noise stream.

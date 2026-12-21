@@ -29,7 +29,8 @@ sys.path.insert(0, "/root/autodl-tmp/QML-laya")
 from laya.train import items_from_rows, load_checkpoint, read_data  # noqa: E402
 from cd_qcase import fit_temperature_matched  # noqa: E402
 from step_b1_case import (  # noqa: E402
-    build_model, eval_model, per_case_sufficient, summarize_arm, train_one,
+    build_model, eval_model, per_case_sufficient, reset_arm_seed,
+    summarize_arm, train_one,
 )
 
 DEFAULT_ARMS = (
@@ -128,7 +129,9 @@ def main() -> None:
         for seed in seeds:
             out[fold_key]["seeds"].setdefault(str(seed), {})
             for arm in arms:
+                reset_arm_seed(seed)
                 model, _, _ = build_model(args.base_model, ARM_KIND[arm], seed, device)
+                reset_arm_seed(seed)
                 model = train_one(
                     model, tok, train_items, list(range(len(train_rows))), seed,
                     args.epochs, device, args.max_len, args.head_max_len,

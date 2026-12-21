@@ -88,6 +88,7 @@ At Epoch 8, the QW-v2 heads remain near initialization:
 The O(t) phase head and semantic graph therefore did not move materially. The
 QW-v2 improvement over old QW-Lite (mean 0.7377 -> 0.7765) is consistent with
 the anchor loss + warmup/stable optimization, not with a learned chiral phase.
+This is additionally confounded by the warmup-loss issue in Section 7.
 
 ## 5. Engineering note
 
@@ -106,3 +107,40 @@ normalization and before `log`. The failed log is preserved as
 - `results_4090_30seed/qwv2_smoke3.log` / `qwv2_smoke3.json` (3-epoch fix check)
 - `results_4090_30seed/QW_V2_STAGE1_STATUS.md`
 - `src/qw_v2_chiral.py`
+
+## 7. Post-hoc warmup confound (2026-12-22 01:05)
+
+Seed29 Epoch-0/1 training losses:
+
+| Arm | Epoch 1 | Epoch 2 |
+|---|---:|---:|
+| Native | 0.88154 | 0.83014 |
+| QW-v2 NoPhase | 0.91610 | 0.82121 |
+| QW-v2 Full | 0.91610 | 0.82121 |
+
+They are **not bit-identical**, and NoPhase/Full are identical to each other.
+The optimizer groups are therefore not the cause. The confirmed cause is the
+warmup loss: at `warmup_scale=0`, the code computed
+`0.5*RLCD(qw) + 0.5*RLCD(nat)` with `qw == nat`, but each `rlcd_loss` call draws
+its own independent `torch.randn` exploration noise. The average of two noise
+samples is not a single RLCD sample. A synthetic check gave single `2.22685`
+vs double `2.00624`. Thus the "warmup is Native-equivalent" claim in the spec
+does not hold for the stochastic RLCD implementation.
+
+Fixes applied:
+
+- during warmup (`warmup_scale <= 0`), use a single RLCD on the native branch;
+- reset the arm seed **after** `build_model` as well, so head-construction RNG
+  consumption cannot shift the training dropout/noise stream;
+- log `std_phi` in future `TRACE` records.
+
+`std(phi)` for the completed Stage 1 cannot be recovered: the script did not
+save the trained head and the completed runs did not log phase values. The value
+will be available in the next run.
+
+## 8. Next step
+
+Before end-to-end QW-v2.1, verify that Native and QW-v2 NoPhase now have
+identical Epoch-0/1 losses under the single-RLCD warmup, then run the proposed
+three-minute frozen-backbone probe on seeds 17/43 to test the chiral/detuning
+head without backbone noise.
