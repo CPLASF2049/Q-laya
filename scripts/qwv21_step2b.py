@@ -32,8 +32,8 @@ def recs_from_logits(logits, feats):
     return recs
 
 
-def product_joint(logits):
-    p = torch.softmax(logits, dim=-1)
+def product_joint(logits, mask):
+    p = torch.softmax(logits.masked_fill(~mask, -1e9), dim=-1)
     jp = torch.einsum("za,zb,zc,zd,ze->zabcde",
                       p[:, 0], p[:, 1], p[:, 2], p[:, 3], p[:, 4])
     return jp.reshape(jp.shape[0], -1)
@@ -42,8 +42,8 @@ def product_joint(logits):
 def evaluate(logits_dev, logits_calib, dev_feats, calib_feats):
     dev_recs = recs_from_logits(logits_dev, dev_feats)
     calib_recs = recs_from_logits(logits_calib, calib_feats)
-    dev_joints = [product_joint(logits_dev)]
-    calib_m = torch.softmax(logits_calib, dim=-1)
+    dev_joints = [product_joint(logits_dev, dev_feats["mask"])]
+    calib_m = torch.softmax(logits_calib.masked_fill(~calib_feats["mask"], -1e9), dim=-1)
     T_soft = fit_temperature_matched(calib_m, calib_feats["target"], calib_feats["mask"],
                                      calib_feats["qtype"], mode="soft")
     T_hard = fit_temperature_matched(calib_m, calib_feats["target"], calib_feats["mask"],

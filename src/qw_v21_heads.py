@@ -12,12 +12,16 @@ class QWv21XYDetuningHead(nn.Module):
     """
 
     def __init__(self, d_model=1024, init_t=0.08, t_max=0.30,
-                 use_phase=True, use_detuning=True, use_sem_graph=True):
+                 use_phase=True, use_detuning=True, use_sem_graph=True,
+                 detuning_scale=2.0, detuning_lr=1e-3, detuning_wd=0.1):
         super().__init__()
         self.t_max = float(t_max)
         self.use_phase = use_phase
         self.use_detuning = use_detuning
         self.use_sem_graph = use_sem_graph
+        self.detuning_scale = float(detuning_scale)
+        self.detuning_lr = float(detuning_lr)
+        self.detuning_wd = float(detuning_wd)
 
         self.t_param = nn.Parameter(torch.full((3,), float(init_t)))
         self.z_norm = nn.LayerNorm(d_model)
@@ -39,21 +43,29 @@ class QWv21XYDetuningHead(nn.Module):
         self._last_stats = {}
 
     def optimizer_param_groups(self, head_lr=1e-3, scalar_lr=5e-3, head_wd=0.1):
-        head_decay, head_no_decay, scalars = [], [], []
+        phase_decay, detuning_decay, phase_no_decay, detuning_no_decay, scalars = [], [], [], [], []
         for name, p in self.named_parameters():
             if not p.requires_grad:
                 continue
-            if name.endswith(".weight") and ("phase_head" in name or "detuning_head" in name):
-                head_decay.append(p)
-            elif "phase_head" in name or "detuning_head" in name or "z_norm" in name:
-                head_no_decay.append(p)
+            if name.endswith(".weight") and "phase_head" in name:
+                phase_decay.append(p)
+            elif name.endswith(".weight") and "detuning_head" in name:
+                detuning_decay.append(p)
+            elif "phase_head" in name or "z_norm" in name:
+                phase_no_decay.append(p)
+            elif "detuning_head" in name:
+                detuning_no_decay.append(p)
             else:
                 scalars.append(p)
         groups = []
-        if head_decay:
-            groups.append({"params": head_decay, "lr": head_lr, "weight_decay": head_wd})
-        if head_no_decay:
-            groups.append({"params": head_no_decay, "lr": head_lr, "weight_decay": 0.0})
+        if phase_decay:
+            groups.append({"params": phase_decay, "lr": head_lr, "weight_decay": head_wd})
+        if detuning_decay:
+            groups.append({"params": detuning_decay, "lr": self.detuning_lr, "weight_decay": self.detuning_wd})
+        if phase_no_decay:
+            groups.append({"params": phase_no_decay, "lr": head_lr, "weight_decay": 0.0})
+        if detuning_no_decay:
+            groups.append({"params": detuning_no_decay, "lr": self.detuning_lr, "weight_decay": 0.0})
         if scalars:
             groups.append({"params": scalars, "lr": scalar_lr, "weight_decay": 0.0})
         return groups
@@ -85,7 +97,7 @@ class QWv21XYDetuningHead(nn.Module):
 
         v_std = 0.0
         if self.use_detuning:
-            v = 2.0 * torch.tanh(self.detuning_head(z_n).squeeze(-1)) * mask.to(dtype)
+            v = self.detuning_scale * torch.tanh(self.detuning_head(z_n).squeeze(-1)) * mask.to(dtype)
             H = H + torch.diag_embed(v)
             if mask.any():
                 v_std = float(v[mask].detach().std().item())
@@ -144,17 +156,19 @@ class ClassicalMatchHead(nn.Module):
     diffusion with per-qtype eps scalars. Counts are matched to QW-v2.1.
     """
 
-    def __init__(self, d_model=1024, init_eps=0.08, eps_max=0.30):
+    def __init__(self, d_model=1024, init_eps=0.08, eps_max=0.30, single_linear=False):
         super().__init__()
         self.eps_max = float(eps_max)
+        self.single_linear = bool(single_linear)
         self.eps_param = nn.Parameter(torch.full((3,), float(init_eps)))
         self.z_norm = nn.LayerNorm(d_model)
         self.res_head = nn.Linear(d_model, 1)
-        self.gate_head = nn.Linear(d_model, 1)
         nn.init.normal_(self.res_head.weight, std=0.01)
         nn.init.zeros_(self.res_head.bias)
-        nn.init.normal_(self.gate_head.weight, std=0.01)
-        nn.init.zeros_(self.gate_head.bias)
+        if not self.single_linear:
+            self.gate_head = nn.Linear(d_model, 1)
+            nn.init.normal_(self.gate_head.weight, std=0.01)
+            nn.init.zeros_(self.gate_head.bias)
         self.res_scale = nn.Parameter(torch.tensor(0.1))
         # Extra scalar to make the total parameter count exactly equal to QW-v2.1.
         self.gate_bias = nn.Parameter(torch.tensor(0.0))
@@ -187,7 +201,10 @@ class ClassicalMatchHead(nn.Module):
             return native_log_probs, native_log_probs
 
         z_n = self.z_norm(z) * mask.to(dtype).unsqueeze(-1)
-        gate = torch.sigmoid(self.gate_head(z_n).squeeze(-1) + self.gate_bias)
+        if self.single_linear:
+            gate = torch.sigmoid(self.gate_bias)
+        else:
+            gate = torch.sigmoid(self.gate_head(z_n).squeeze(-1) + self.gate_bias)
         delta = self.res_scale * gate * torch.tanh(self.res_head(z_n).squeeze(-1))
         adj_logits = (native_logits + float(warmup_scale) * delta).masked_fill(~mask, -1e9)
         p0 = torch.where(mask, torch.softmax(adj_logits, dim=-1), torch.zeros_like(adj_logits))
@@ -217,5 +234,6 @@ class ClassicalMatchHead(nn.Module):
             "eps_eff": [round(float(x), 5) for x in eps_vec.detach().cpu().tolist()],
             "res_scale": round(float(self.res_scale.item()), 5),
             "gate_bias": round(float(self.gate_bias.item()), 5),
+            "single_linear": self.single_linear,
         }
         return cl_log_probs, native_log_probs
