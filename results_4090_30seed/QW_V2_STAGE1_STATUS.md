@@ -1,10 +1,10 @@
 # QW-v2 Stage 1 execution status
 
-Date: 2026-12-21 23:10. Spec: `docs/qw_v2.md`.
+Date: 2026-12-21 23:42. Spec: `docs/qw_v2.md`.
 
 ## Launch
 
-Remote project `/root/autodl-tmp/QML-laya`. Process PID `45649` (Python
+Remote project `/root/autodl-tmp/QML-laya`. Current Process PID `48838` (Python
 `step_b1_case.py`), launched with:
 
 ```bash
@@ -18,7 +18,8 @@ CUDA_VISIBLE_DEVICES=0 \
   --out-dir results/step_b1_qwv2_stage1
 ```
 
-Log: `/root/qwv2_stage1.log`.
+Log: `/root/qwv2_stage1.log`. The failed first run's log is preserved at
+`/root/qwv2_stage1_nan.log`.
 
 ## Stage 1 design (from `docs/qw_v2.md`)
 
@@ -44,11 +45,23 @@ Log: `/root/qwv2_stage1.log`.
 
 ## Current status
 
-- 2026-12-21 23:10: launched; Native seed 17 epoch 1 completed
-  (`loss=0.92930`, `time=41.61s`, `peak_vram=22.50GB`).
-- The smoke test of `qw_v2_nophase` and `qw_v2_full` (seed 17, 1 epoch) passed
-  with per-type metrics and `TRACE` records.
-- Stage 1 full run is in progress. Results will be written to
+- 2026-12-21 23:10: first launch (`PID 45649`). Native seed17 and old QW-Lite
+  seed17 completed; both QW-v2 NoPhase and Full went to NaN at Epoch 3 (the first
+  active QW epoch). The run was stopped.
+- Root cause: in `qw_v2_chiral.py`, masked probabilities were set to zero and
+  then passed to `torch.log` inside `torch.where(mask, log(probs), -1e9)`. The
+  forward was finite, but `LogBackward0` produced `0/0` NaN gradients and all 205
+  parameter gradients became NaN.
+- Fix: clamp `probs` to `1e-8` after normalization and before `torch.log`.
+  Single-batch gradient checks then gave 0 non-finite gradients for QW NLL, QW
+  RLCD, and anchor RLCD. A 3-epoch smoke test of both QW-v2 arms completed with
+  finite losses (NoPhase `.91461 / .80457 / .81484`, Full `.91461 / .80457 /
+  .81568`) and finite metrics.
+- 2026-12-21 23:41: relaunched full Stage 1 as PID `48838`; log
+  `/root/qwv2_stage1.log`.
+- Scheduled checks: starting 23:50, every 20 minutes, 6 occurrences. The prior
+  failed log is kept in `results_4090_30seed/qwv2_stage1_nan.log`.
+- Results will be written to
   `/root/autodl-tmp/QML-laya/results/step_b1_qwv2_stage1/step_b1_qwv2_stage1.json`.
 
 ## Go / No-Go rule

@@ -1,0 +1,53 @@
+selected cases 250 workflows {'agent_trace_observability': 63, 'customer_service': 63, 'invoice_processing': 62, 'security_incidents': 62}
+train items 1250 dev 500 calib 500
+EPOCH 1/8 loss=0.92930 time=41.61s peak_vram=22.50GB
+EPOCH 2/8 loss=0.68076 time=38.63s peak_vram=22.50GB
+EPOCH 3/8 loss=0.71159 time=39.23s peak_vram=22.50GB
+EPOCH 4/8 loss=0.67958 time=39.43s peak_vram=22.50GB
+EPOCH 5/8 loss=0.61567 time=39.38s peak_vram=22.50GB
+EPOCH 6/8 loss=0.65175 time=39.38s peak_vram=22.50GB
+EPOCH 7/8 loss=0.62095 time=39.54s peak_vram=22.50GB
+EPOCH 8/8 loss=0.65454 time=39.56s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:612: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([[np.pad(np.asarray(r[2]), (0, 5 - len(r[2]))) for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:613: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 17 native {"raw_macro": 0.7859251769464105, "raw_acc": 0.732, "raw_nll": 0.8805515920677927, "raw_ece": 0.10006690686378453, "soft_nll": 0.8779610942918855, "soft_brier": 0.08359054292872056, "soft_rps": 0.025834148019146397, "hard_nll": 1.0596642838817047, "hard_ece": 0.03717097713194519, "hard_bias": 0.03104318183660504, "case_exact": 0.27000001072883606, "case_aurc": 0.5263624760117618, "choice_acc": 0.7866666666666666, "score_qwk": 0.7977755308392316, "noul_acc": 0.7733333333333333}
+EPOCH 1/8 loss=1.75900 time=41.99s peak_vram=22.50GB
+EPOCH 2/8 loss=1.40185 time=41.20s peak_vram=22.50GB
+EPOCH 3/8 loss=1.43296 time=41.29s peak_vram=22.50GB
+EPOCH 4/8 loss=1.38218 time=41.96s peak_vram=22.50GB
+EPOCH 5/8 loss=1.33210 time=41.89s peak_vram=22.50GB
+EPOCH 6/8 loss=1.31615 time=42.39s peak_vram=22.50GB
+EPOCH 7/8 loss=1.29706 time=41.88s peak_vram=22.50GB
+EPOCH 8/8 loss=1.31638 time=42.06s peak_vram=22.50GB
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:613: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 17 qcase_noent {"t_param": 0.17461587488651276, "alpha_topo": 1.1187427043914795, "log_tau": [-0.041622549295425415, -0.0511910617351532, -0.006302260793745518]}
+DONE v24 17 qcase_noent {"raw_macro": 0.7320184371982933, "raw_acc": 0.694, "raw_nll": 0.9125687912370847, "raw_ece": 0.08244604954019538, "soft_nll": 0.9091635255182534, "soft_brier": 0.10590567809980388, "soft_rps": 0.027563937891310477, "hard_nll": 1.0503464306855252, "hard_ece": 0.045390575198013684, "hard_bias": 0.04177355486154566, "case_exact": 0.23000000417232513, "case_aurc": 0.649356613243783, "choice_acc": 0.7266666666666667, "score_qwk": 0.73605531159488, "noul_acc": 0.7333333333333333}
+TRACE {"label": "Epoch 0", "seed": 17, "epoch": 0, "warmup_scale": 0.0, "t_eff": [0.0, 0.0, 0.0], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": null, "score_chiral_slope_tanh": null, "val_nll": 1.6017125931487595}
+EPOCH 1/8 loss=0.92220 time=40.08s peak_vram=22.50GB
+EPOCH 2/8 loss=0.74942 time=39.36s peak_vram=22.50GB
+TRACE {"label": "Epoch 2", "seed": 17, "epoch": 2, "warmup_scale": 0.5, "t_eff": [0.019999999552965164, 0.019999999552965164, 0.019999999552965164], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": null, "score_chiral_slope_tanh": null, "val_nll": 0.9532482642291783}
+EPOCH 3/8 loss=nan time=39.13s peak_vram=22.50GB
+EPOCH 4/8 loss=nan time=38.90s peak_vram=22.50GB
+EPOCH 5/8 loss=nan time=38.94s peak_vram=22.50GB
+TRACE {"label": "Epoch 5", "seed": 17, "epoch": 5, "warmup_scale": 1.0, "t_eff": [NaN, NaN, NaN], "t_eff_unit": [NaN, NaN, NaN], "beta_sem": NaN, "score_chiral_slope": null, "score_chiral_slope_tanh": null, "val_nll": NaN}
+EPOCH 6/8 loss=nan time=39.22s peak_vram=22.50GB
+EPOCH 7/8 loss=nan time=39.32s peak_vram=22.50GB
+EPOCH 8/8 loss=nan time=39.07s peak_vram=22.50GB
+TRACE {"label": "Epoch 8", "seed": 17, "epoch": 8, "warmup_scale": 1.0, "t_eff": [NaN, NaN, NaN], "t_eff_unit": [NaN, NaN, NaN], "beta_sem": NaN, "score_chiral_slope": null, "score_chiral_slope_tanh": null, "val_nll": NaN}
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:613: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 17 qw_v2_nophase {"raw_macro": 0.21777777777777776, "raw_acc": 0.256, "raw_nll": NaN, "raw_ece": 0.0, "soft_nll": NaN, "soft_brier": NaN, "soft_rps": NaN, "hard_nll": NaN, "hard_ece": 0.0, "hard_bias": NaN, "case_exact": 0.0, "case_aurc": 1.0, "choice_acc": 0.18, "score_qwk": 0.0, "noul_acc": 0.47333333333333333}
+TRACE {"label": "Epoch 0", "seed": 17, "epoch": 0, "warmup_scale": 0.0, "t_eff": [0.0, 0.0, 0.0], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": 0.0, "score_chiral_slope_tanh": 0.0, "val_nll": 1.6017125931487595}
+EPOCH 1/8 loss=0.92220 time=40.06s peak_vram=22.50GB
+EPOCH 2/8 loss=0.74942 time=39.26s peak_vram=22.50GB
+TRACE {"label": "Epoch 2", "seed": 17, "epoch": 2, "warmup_scale": 0.5, "t_eff": [0.019999999552965164, 0.019999999552965164, 0.019999999552965164], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": 0.0, "score_chiral_slope_tanh": 0.0, "val_nll": 0.9534000190479353}
+EPOCH 3/8 loss=nan time=39.30s peak_vram=22.50GB
+EPOCH 4/8 loss=nan time=39.05s peak_vram=22.50GB
+EPOCH 5/8 loss=nan time=39.31s peak_vram=22.50GB
+TRACE {"label": "Epoch 5", "seed": 17, "epoch": 5, "warmup_scale": 1.0, "t_eff": [NaN, NaN, NaN], "t_eff_unit": [NaN, NaN, NaN], "beta_sem": NaN, "score_chiral_slope": NaN, "score_chiral_slope_tanh": NaN, "val_nll": NaN}
+EPOCH 6/8 loss=nan time=39.38s peak_vram=22.50GB
+EPOCH 7/8 loss=nan time=39.41s peak_vram=22.50GB
+EPOCH 8/8 loss=nan time=39.30s peak_vram=22.50GB

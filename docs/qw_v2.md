@@ -212,3 +212,13 @@ qw_logp, nat_logp = qw_head(z, native_logits, mask, qtype_ids, warmup_scale=warm
 loss = 0.5 * rlcd_loss_from_logp(qw_logp, targets, mask, qtype_ids) + \
        0.5 * rlcd_loss_from_logp(nat_logp, targets, mask, qtype_ids)
 ```
+
+---
+
+**Implementation note (2026-12-21):** in the code block above, masked
+probabilities are zeroed before `torch.log`. The forward value is finite because
+`torch.where` selects `-1e9`, but `LogBackward0` produces `0/0 = NaN` at the
+masked positions, which poisons all parameter gradients. The implemented
+`src/qw_v2_chiral.py` therefore adds `probs = probs.clamp_min(1e-8)` after
+normalization and before `torch.log`. The failed Stage-1 run and the gradient
+diagnosis are recorded in `results_4090_30seed/QW_V2_STAGE1_STATUS.md`.

@@ -105,5 +105,7 @@ class ChiralSemanticQWHead(nn.Module):
         probs = (psi.real.pow(2) + psi.imag.pow(2)).clamp_min(1e-8)
         probs = torch.where(mask, probs, torch.zeros_like(probs))
         probs = probs / probs.sum(dim=-1, keepdim=True).clamp_min(1e-12)
+        # Re-clamp after masking: log(0) at masked positions has a NaN 0/0 backward.
+        probs = probs.clamp_min(1e-8)
         qw_log_probs = torch.where(mask, torch.log(probs), torch.full_like(probs, -1e9))
         return qw_log_probs, native_log_probs
