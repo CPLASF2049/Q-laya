@@ -52,6 +52,13 @@
 > full high-saturation Q-Case push. See
 > [`results_4090_30seed/STEP_A2_REPORT.md`](results_4090_30seed/STEP_A2_REPORT.md).
 
+> **Step A-2 calibration pilot (2026-12-21):** on dev 100 cases (30 seeds),
+> Q-Case raw ECE 0.1337 vs CRF 0.1250. After per-qtype calib temperature refit,
+> Q-Case Cal ECE 0.1358 vs CRF 0.1391, but calibration worsens Base (0.1261 to
+> 0.1368) and CRF (0.1250 to 0.1391); Q-Case still trails CRF on Macro/CaseEx/
+> CaseAURC/Cal-NLL. The precheck does not justify Step B-1. See
+> [`results_4090_30seed/STEP_A2_CALIB_PILOT.md`](results_4090_30seed/STEP_A2_CALIB_PILOT.md).
+
 ## System Overview
 
 Q-Laya is a research system that extends [Laya](https://huggingface.co/convaiinnovations/laya), a 421M-parameter non-autoregressive "System 1" decision model, with a small trainable **quantum residual head**. The system keeps Laya's one-forward-pass interface and original Native decision path, then adds a parallel 8-qubit variational circuit whose output is blended into the Native score through a learned gate.

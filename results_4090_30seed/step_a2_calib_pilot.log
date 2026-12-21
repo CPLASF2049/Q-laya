@@ -1,0 +1,57 @@
+CALIB_PILOT_DONE
+
+=== Base n 30
+bias_raw -0.121544
+bias_cal -0.13224
+case_exact 0.301667
+case_aurc 0.476278
+raw macro 0.790691
+raw acc 0.750867
+raw nll 0.852797
+raw ece 0.126096
+cal macro 0.790691
+cal acc 0.750867
+cal nll 0.852178
+cal ece 0.136814
+
+=== CRF_ResPMI n 30
+bias_raw -0.122104
+bias_cal -0.136228
+case_exact 0.335
+case_aurc 0.450142
+raw macro 0.796076
+raw acc 0.7572
+raw nll 0.850616
+raw ece 0.124974
+cal macro 0.796076
+cal acc 0.7572
+cal nll 0.849653
+cal ece 0.139097
+
+=== QCase_L1_ResPMI n 30
+bias_raw -0.129635
+bias_cal -0.132478
+case_exact 0.331333
+case_aurc 0.452736
+raw macro 0.795464
+raw acc 0.755067
+raw nll 0.850589
+raw ece 0.13368
+cal macro 0.795464
+cal acc 0.755067
+cal nll 0.850524
+cal ece 0.135832
+
+=== QCase_NoEnt n 30
+bias_raw -0.131401
+bias_cal -0.131705
+case_exact 0.304
+case_aurc 0.474062
+raw macro 0.790766
+raw acc 0.7514
+raw nll 0.852062
+raw ece 0.136018
+cal macro 0.790766
+cal acc 0.7514
+cal nll 0.852042
+cal ece 0.13594
