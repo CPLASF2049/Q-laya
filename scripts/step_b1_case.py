@@ -34,6 +34,7 @@ from qcase_v23 import (  # noqa: E402
     ClassicalCRFv23Head, joint_born_nll_loss,
 )
 from qw_v2_chiral import ChiralSemanticQWHead  # noqa: E402
+from qw_v21_heads import QWv21XYDetuningHead, ClassicalMatchHead  # noqa: E402
 from cd_qcase import CDQCaseEntangledHead, fit_temperature_matched  # noqa: E402
 
 
@@ -184,6 +185,57 @@ class QWv2Scorer(nn.Module):
         return qw_logp[:, :, :K].reshape(B, K, 1)
 
 
+class HeadScorer(nn.Module):
+    """Generic scorer for the QW-v2.1 / Classical-Match heads."""
+
+    def __init__(self, old_scorer, head):
+        super().__init__()
+        self.ln = old_scorer[0]
+        self.trunk = old_scorer[1]
+        self.native = old_scorer[3]
+        self.head = head
+        self._qtype = None
+        self._mask = None
+        self.last_joint_probs = None
+        self.last_native_log_probs = None
+        self.warmup_scale = 1.0
+
+    def set_context(self, qtype, marker_mask):
+        self._qtype = qtype
+        self._mask = marker_mask
+
+    def set_warmup_scale(self, scale):
+        self.warmup_scale = float(scale)
+
+    def forward(self, markers):
+        z = F.gelu(self.trunk(self.ln(markers)))
+        native = self.native(z).squeeze(-1)
+        B, K = markers.shape[0], markers.shape[1]
+        if B % 5 != 0:
+            raise ValueError(f"case-grouped batch requires B multiple of 5, got {B}")
+        if K < 5:
+            pad = 5 - K
+            z = F.pad(z, (0, 0, 0, pad))
+            native = F.pad(native, (0, pad), value=-1e9)
+            mask_ctx = torch.cat(
+                [self._mask, torch.zeros(B, pad, dtype=torch.bool, device=self._mask.device)], dim=1)
+        else:
+            mask_ctx = self._mask
+        if self.warmup_scale <= 0.0:
+            self.last_joint_probs = None
+            self.last_native_log_probs = None
+            return native[:, :K].reshape(B, K, 1)
+        Bc = B // 5
+        zz = z.view(Bc, 5, 5, -1)
+        nat = native.view(Bc, 5, 5)
+        mm = mask_ctx.view(Bc, 5, 5)
+        qt = self._qtype.view(Bc, 5)
+        logp, nat_logp = self.head(zz, nat, mm, qt, warmup_scale=self.warmup_scale)
+        self.last_native_log_probs = nat_logp[:, :, :K].reshape(B, K)
+        self.last_joint_probs = None
+        return logp[:, :, :K].reshape(B, K, 1)
+
+
 def _hook(module, args, kwargs):
     qtype = kwargs.get("qtype")
     mask = kwargs.get("marker_mask")
@@ -197,7 +249,19 @@ def _hook(module, args, kwargs):
 
 def build_model(base_model, kind, seed, device):
     model, tok, cfg = load_checkpoint(str(base_model))
-    if kind in ("qw_v2_nophase", "qw_v2_full"):
+    if kind in ("qw_v21_noz", "classical_match_3078", "classical_match_4103"):
+        old = model.scorer
+        d_model = int(model.encoder.config.hidden_size)
+        if kind == "qw_v21_noz":
+            head = QWv21XYDetuningHead(
+                d_model=d_model, init_t=0.08, t_max=0.20, use_detuning=False)
+        elif kind == "classical_match_3078":
+            head = ClassicalMatchHead(d_model=d_model, single_linear=True)
+        else:
+            head = ClassicalMatchHead(d_model=d_model, single_linear=False)
+        model.scorer = HeadScorer(old, head)
+        model.register_forward_pre_hook(_hook, with_kwargs=True)
+    elif kind in ("qw_v2_nophase", "qw_v2_full"):
         old = model.scorer
         model.scorer = QWv2Scorer(
             old, d_model=int(model.encoder.config.hidden_size),
@@ -242,7 +306,7 @@ def eval_model(model, tok, items, device, max_len, head_max_len, batch_cases=2):
             # joint distribution
             jp = getattr(model.scorer, "last_joint_probs", None)
             if jp is None:
-                p = torch.softmax(logits, dim=-1)
+                p = torch.softmax(logits.masked_fill(~mask, -1e9), dim=-1)
                 Kcur = p.shape[-1]
                 if Kcur < 5:
                     p = F.pad(p, (0, 5 - Kcur))
@@ -250,7 +314,7 @@ def eval_model(model, tok, items, device, max_len, head_max_len, batch_cases=2):
                 pc = p.view(Bc, 5, 5)
                 jp = torch.einsum("za,zb,zc,zd,ze->zabcde",
                                   pc[:, 0], pc[:, 1], pc[:, 2], pc[:, 3], pc[:, 4])
-            p_model = torch.softmax(logits, dim=-1)
+            p_model = torch.softmax(logits.masked_fill(~mask, -1e9), dim=-1)
             if p_model.shape[-1] < 5:
                 p_model = F.pad(p_model, (0, 5 - p_model.shape[-1]))
             marg_list.append(p_model.reshape(-1, 5, 5).detach().cpu())
@@ -382,9 +446,10 @@ def per_case_sufficient(dev_recs, dev_joints):
 
 
 def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_len, lr=2.5e-5,
-              loss_mode="joint", dev_items=None, feature_callback=None):
+              loss_mode="joint", dev_items=None, feature_callback=None,
+              epoch_callback=None, eval_epochs=(4, 6, 8)):
     # optimizer groups
-    if loss_mode == "qw_v2":
+    if loss_mode in ("qw_v2", "qw_v21"):
         head = model.scorer.head
         head_ids = {id(p) for p in head.parameters()}
         enc, other = [], []
@@ -398,7 +463,10 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
         groups = [{"params": other, "lr": 1e-4}]
         if enc:
             groups.insert(0, {"params": enc, "lr": lr})
-        groups += head.optimizer_param_groups(phase_lr=2e-4, scalar_lr=1e-3, phase_wd=0.1)
+        if loss_mode == "qw_v2":
+            groups += head.optimizer_param_groups(phase_lr=2e-4, scalar_lr=1e-3, phase_wd=0.1)
+        else:
+            groups += head.optimizer_param_groups(head_lr=1e-3, scalar_lr=5e-3, head_wd=0.1)
     else:
         enc, other, special = [], [], []
         for n, p in model.named_parameters():
@@ -453,10 +521,13 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
             model.act_head.eval()
 
     for epoch in range(epochs):
-        warmup = 0.0 if epoch < 2 else min(1.0, (epoch - 1) / 2.0)
-        if loss_mode == "qw_v2":
+        if loss_mode == "qw_v21":
+            warmup = 0.0 if epoch < 1 else 1.0
+        else:
+            warmup = 0.0 if epoch < 2 else min(1.0, (epoch - 1) / 2.0)
+        if loss_mode in ("qw_v2", "qw_v21"):
             model.scorer.set_warmup_scale(warmup)
-            if epoch in (0, 2, 5):
+            if loss_mode == "qw_v2" and epoch in (0, 2, 5):
                 _trace(f"Epoch {epoch}", epoch, warmup)
         order = make_epoch_case_order(n_cases, seed, epoch)
         model.train()
@@ -477,25 +548,26 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
             mask = batch["marker_mask"].to(device)
             target = batch["target"].to(device)
             qtype = batch["qtype"].to(device)
-            rng_cpu = torch.get_rng_state() if (loss_mode == "qw_v2" and warmup > 0.0) else None
-            rng_cuda = (torch.cuda.get_rng_state() if (loss_mode == "qw_v2" and warmup > 0.0
+            rng_cpu = torch.get_rng_state() if (loss_mode in ("qw_v2", "qw_v21") and warmup > 0.0) else None
+            rng_cuda = (torch.cuda.get_rng_state() if (loss_mode in ("qw_v2", "qw_v21") and warmup > 0.0
                                                         and torch.cuda.is_available()) else None)
             loss = rlcd_loss(logits, target, mask, qtype, sigma, 4, 0.75, 1.0)
             jp = getattr(model.scorer, "last_joint_probs", None)
-            if loss_mode == "qw_v2":
+            if loss_mode in ("qw_v2", "qw_v21"):
                 nat_logp = getattr(model.scorer, "last_native_log_probs", None)
-                if nat_logp is None:
-                    raise RuntimeError("QW-v2 anchor loss requires last_native_log_probs")
                 # During warmup the QW head is inactive; use the single native
                 # RLCD. During the active phase use common random numbers for
                 # the QW and native branches so the anchor does not buy a
                 # free 2x Monte-Carlo variance reduction.
                 if warmup > 0.0:
+                    if nat_logp is None:
+                        raise RuntimeError("QW anchor loss requires last_native_log_probs")
                     torch.set_rng_state(rng_cpu)
                     if rng_cuda is not None:
                         torch.cuda.set_rng_state(rng_cuda)
                     loss_nat = rlcd_loss(nat_logp, target, mask, qtype, sigma, 4, 0.75, 1.0)
-                    loss = 0.5 * loss + 0.5 * loss_nat
+                    mu = 0.5 if loss_mode == "qw_v2" else 0.25
+                    loss = (1.0 - mu) * loss + mu * loss_nat
             elif loss_mode == "joint_native":
                 p = torch.softmax(logits, dim=-1)
                 if p.shape[-1] < 5:
@@ -531,6 +603,8 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
             torch.cuda.empty_cache()
         if feature_callback is not None and (epoch + 1) in (4, 8):
             feature_callback(epoch + 1, model)
+        if epoch_callback is not None and (epoch + 1) in eval_epochs:
+            epoch_callback(epoch + 1, model)
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
     if loss_mode == "qw_v2":
