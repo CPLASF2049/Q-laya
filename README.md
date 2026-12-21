@@ -33,6 +33,15 @@
 > no Q8-specific advantage. Further structural ablations and P2 were stopped by
 > decision. See [`results_4090_30seed/P1_REPORT.md`](results_4090_30seed/P1_REPORT.md).
 
+> **Q-Case Gate 0 (2026-12-21):** the training gold labels contain strong
+> cross-case structure (44/50 pairwise NMIs significant, max 0.716; conditional
+> accuracy +22.7pp over majority), and Native-continued errors are correlated
+> (pairwise error r=0.094; Case Exact 0.387 vs 0.310 under independence).
+> However, classical residual linear stacking on the five predicted
+> probability vectors fails the Go gate: MacroPrimary -0.22pp, Case Exact
+> +0.18pp, NLL +0.0004. Q-Case is not promoted to Gate 1 and no new circuit was
+> developed. See [`results_4090_30seed/GATE0_REPORT.md`](results_4090_30seed/GATE0_REPORT.md).
+
 ## System Overview
 
 Q-Laya is a research system that extends [Laya](https://huggingface.co/convaiinnovations/laya), a 421M-parameter non-autoregressive "System 1" decision model, with a small trainable **quantum residual head**. The system keeps Laya's one-forward-pass interface and original Native decision path, then adds a parallel 8-qubit variational circuit whose output is blended into the Native score through a learned gate.
