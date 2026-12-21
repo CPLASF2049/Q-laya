@@ -33,14 +33,14 @@
 > no Q8-specific advantage. Further structural ablations and P2 were stopped by
 > decision. See [`results_4090_30seed/P1_REPORT.md`](results_4090_30seed/P1_REPORT.md).
 
-> **Q-Case Gate 0 (2026-12-21):** the training gold labels contain strong
-> cross-case structure (44/50 pairwise NMIs significant, max 0.716; conditional
-> accuracy +22.7pp over majority), and Native-continued errors are correlated
-> (pairwise error r=0.094; Case Exact 0.387 vs 0.310 under independence).
-> However, classical residual linear stacking on the five predicted
-> probability vectors fails the Go gate: MacroPrimary -0.22pp, Case Exact
-> +0.18pp, NLL +0.0004. Q-Case is not promoted to Gate 1 and no new circuit was
-> developed. See [`results_4090_30seed/GATE0_REPORT.md`](results_4090_30seed/GATE0_REPORT.md).
+> **Q-Case Gate 0 (2026-12-21, `docs/q_case.md` Appendix A exact):** the
+> training gold labels contain strong cross-case structure (per-workflow max
+> NMI 0.5419 / 0.4406 / 0.5219 / 0.5303), and Native-continued Case Exact Match
+> is 0.3873 vs 0.3102 under independence. The exact Appendix A linear stack
+> gives OverallAcc -0.040pp, Case Exact +0.650pp, Mean NLL +0.00128; the Go
+> thresholds (+0.4pp / +1.0pp / -0.005) are all missed. Q-Case is not promoted
+> to Gate 1 and no new circuit was developed. See
+> [`results_4090_30seed/GATE0_REPORT.md`](results_4090_30seed/GATE0_REPORT.md).
 
 ## System Overview
 

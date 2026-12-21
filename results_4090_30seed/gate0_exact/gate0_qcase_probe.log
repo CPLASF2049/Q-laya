@@ -1,0 +1,50 @@
+=== [1] Train Gold 跨题归一化互信息 (NMI) ===
+
+Workflow: agent_trace_observability (n=250 cases)
+  action <-> needs_review: NMI = 0.5419
+  action <-> outcome: NMI = 0.2517
+  action <-> risk: NMI = 0.3092
+  action <-> urgency: NMI = 0.2894
+  needs_review <-> outcome: NMI = 0.2392
+  needs_review <-> risk: NMI = 0.2901
+  needs_review <-> urgency: NMI = 0.3107
+  outcome <-> risk: NMI = 0.3922
+  outcome <-> urgency: NMI = 0.4042
+  risk <-> urgency: NMI = 0.5033
+  -> mean NMI = 0.3532, max NMI = 0.5419
+
+Workflow: customer_service (n=250 cases)
+  action <-> category: NMI = 0.0935
+  action <-> churn_risk: NMI = 0.1291
+  action <-> needs_human: NMI = 0.4406
+  action <-> urgency: NMI = 0.0854
+  churn_risk <-> needs_human: NMI = 0.1020
+  churn_risk <-> urgency: NMI = 0.1084
+  needs_human <-> urgency: NMI = 0.0995
+  -> mean NMI = 0.1138, max NMI = 0.4406
+
+Workflow: invoice_processing (n=250 cases)
+  discrepancy_severity <-> disposition: NMI = 0.4892
+  discrepancy_severity <-> matches_order: NMI = 0.5219
+  disposition <-> duplicate: NMI = 0.1694
+  disposition <-> matches_order: NMI = 0.4366
+  -> mean NMI = 0.1719, max NMI = 0.5219
+
+Workflow: security_incidents (n=250 cases)
+  credential_compromise <-> disposition: NMI = 0.2496
+  credential_compromise <-> severity: NMI = 0.0922
+  credential_compromise <-> true_positive: NMI = 0.5303
+  credential_compromise <-> urgency: NMI = 0.3045
+  disposition <-> severity: NMI = 0.1475
+  disposition <-> true_positive: NMI = 0.3638
+  disposition <-> urgency: NMI = 0.3352
+  severity <-> true_positive: NMI = 0.0696
+  severity <-> urgency: NMI = 0.2507
+  true_positive <-> urgency: NMI = 0.2928
+  -> mean NMI = 0.2636, max NMI = 0.5303
+
+=== [2 & 3] Native-continued 跨题误差与 5-fold 线性堆叠 (30 seeds) ===
+Base Case Exact Match (5题全对): 0.3873 (独立假设期望: 0.3102)
+Stacking - Base OverallAcc:       -0.040pp (std=0.433pp)
+Stacking - Base Case Exact Match: +0.650pp (std=1.699pp)
+Stacking - Base Mean NLL:         +0.00128 (std=0.00113)
