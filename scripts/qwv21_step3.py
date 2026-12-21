@@ -52,6 +52,9 @@ def main():
     ap.add_argument("--head-max-len", type=int, default=192)
     ap.add_argument("--n-cases", type=int, default=250)
     ap.add_argument("--anchor-mu", type=float, default=0.25)
+    ap.add_argument("--other-lr", type=float, default=1e-4)
+    ap.add_argument("--enc-lr", type=float, default=2.5e-5)
+    ap.add_argument("--freeze-encoder", choices=("none", "all", "last2"), default="none")
     args = ap.parse_args()
 
     set_deterministic()
@@ -115,12 +118,24 @@ def main():
 
             reset_arm_seed(seed)
             model, tok, _ = build_model(args.base_model, kind, seed, device)
+            if args.freeze_encoder != "none":
+                for p in model.encoder.parameters():
+                    p.requires_grad = False
+                if args.freeze_encoder == "last2":
+                    for layer in model.encoder.layers[-2:]:
+                        for p in layer.parameters():
+                            p.requires_grad = True
+                    if hasattr(model.encoder, "final_norm"):
+                        for p in model.encoder.final_norm.parameters():
+                            p.requires_grad = True
+                print("FROZEN", seed, arm, args.freeze_encoder, flush=True)
             reset_arm_seed(seed)
             model = train_one(
                 model, tok, train_items, list(range(len(selected_rows))), seed, args.epochs,
-                device, args.max_len, args.head_max_len, loss_mode=loss_mode,
+                device, args.max_len, args.head_max_len, lr=args.enc_lr, loss_mode=loss_mode,
                 epoch_callback=callback, eval_epochs=eval_epochs,
                 anchor_mu=args.anchor_mu,
+                other_lr=args.other_lr,
             )
             print("SEED_ARM_DONE", seed, arm, flush=True)
     out = Path(args.out)

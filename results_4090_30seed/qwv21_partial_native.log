@@ -1,0 +1,12 @@
+selected 250 dev 100 calib 100
+FROZEN 17 native last2
+EPOCH 1/8 loss=1.12216 time=23.21s peak_vram=5.13GB
+EPOCH 2/8 loss=0.95793 time=20.38s peak_vram=5.13GB
+EPOCH 3/8 loss=0.98545 time=20.64s peak_vram=5.13GB
+EPOCH 4/8 loss=0.99543 time=20.76s peak_vram=5.13GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:91: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:94: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "native", "epoch": 4, "raw_macro": 0.46361257379926596, "raw_nll": 1.1387944062708384, "raw_acc": 0.504, "choice_acc": 0.49333333333333335, "score_qwk": 0.2508377213977979, "noul_acc": 0.6466666666666666, "hard_ece": 0.06996402685108957, "case_exact": 0.05000000074505806, "case_aurc": 0.9225270272300178, "stats": {}}
+EPOCH 5/8 loss=0.99681 time=20.60s peak_vram=5.13GB

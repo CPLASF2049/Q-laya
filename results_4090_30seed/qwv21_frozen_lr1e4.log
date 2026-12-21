@@ -1,0 +1,23 @@
+selected 250 dev 100 calib 100
+FROZEN 17 native all
+EPOCH 1/8 loss=1.23693 time=20.71s peak_vram=3.82GB
+EPOCH 2/8 loss=0.97733 time=18.49s peak_vram=3.82GB
+EPOCH 3/8 loss=1.00869 time=18.77s peak_vram=3.82GB
+EPOCH 4/8 loss=1.03360 time=18.78s peak_vram=3.82GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:92: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:95: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "native", "epoch": 4, "raw_macro": 0.2764461177567025, "raw_nll": 1.1929666274353918, "raw_acc": 0.338, "choice_acc": 0.25333333333333335, "score_qwk": 0.1826716866034408, "noul_acc": 0.3933333333333333, "hard_ece": 0.08088829594624741, "case_exact": 0.0, "case_aurc": 1.0, "stats": {}}
+EPOCH 5/8 loss=1.06283 time=18.67s peak_vram=3.82GB
+EPOCH 6/8 loss=1.07543 time=19.01s peak_vram=3.82GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:95: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "native", "epoch": 6, "raw_macro": 0.28533500664559136, "raw_nll": 1.1890906405411956, "raw_acc": 0.346, "choice_acc": 0.28, "score_qwk": 0.1826716866034408, "noul_acc": 0.3933333333333333, "hard_ece": 0.07982752699911938, "case_exact": 0.0, "case_aurc": 1.0, "stats": {}}
+EPOCH 7/8 loss=1.12206 time=18.69s peak_vram=3.82GB
+EPOCH 8/8 loss=1.13580 time=18.84s peak_vram=3.82GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:95: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "native", "epoch": 8, "raw_macro": 0.28533500664559136, "raw_nll": 1.1884753958399106, "raw_acc": 0.346, "choice_acc": 0.28, "score_qwk": 0.1826716866034408, "noul_acc": 0.3933333333333333, "hard_ece": 0.0844136462939309, "case_exact": 0.0, "case_aurc": 1.0, "stats": {}}
+SEED_ARM_DONE 17 native
+STEP3_DONE

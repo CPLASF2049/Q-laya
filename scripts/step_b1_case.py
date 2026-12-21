@@ -289,6 +289,31 @@ def case_auc(conf, correct):
     return float(np.mean(1.0 - np.cumsum(c) / np.arange(1, len(c) + 1)))
 
 
+def case_auc_expected(conf, correct):
+    """Tie-aware expected case AURC under uniformly random within-tie order."""
+    order = np.argsort(-conf, kind="mergesort")
+    c_sorted = correct[order].astype(np.float64)
+    conf_sorted = np.asarray(conf)[order]
+    total = 0.0
+    prev = 0
+    prev_correct = 0.0
+    n = len(c_sorted)
+    i = 0
+    while i < n:
+        j = i + 1
+        while j < n and conf_sorted[j] == conf_sorted[i]:
+            j += 1
+        m = j - i
+        c = float(c_sorted[i:j].sum())
+        for r in range(prev + 1, prev + m + 1):
+            exp = prev_correct + (r - prev) * c / m
+            total += 1.0 - exp / r
+        prev_correct += c
+        prev = j
+        i = j
+    return float(total / n) if n else float("nan")
+
+
 def eval_model(model, tok, items, device, max_len, head_max_len, batch_cases=2):
     model.eval()
     recs = []
@@ -377,6 +402,9 @@ def summarize_arm(dev_recs, calib_recs, dev_joints, T_soft, T_hard):
         confs.append(float(p.max()))
         hits.append(float(p.argmax() == np.argmax(t[:k])))
     bias = float(np.mean(confs) - np.mean(hits))
+    conf_np = conf.numpy()
+    conf_counts = np.unique(conf_np, return_counts=True)[1]
+    tie_frac = float(conf_counts[conf_counts > 1].sum() / len(conf_np)) if len(conf_np) else 0.0
     return {
         "raw_macro": float(raw["macro_primary"]), "raw_acc": float(raw["overall"]["accuracy"]),
         "raw_nll": float(raw["overall"]["nll"]), "raw_ece": float(raw["overall"]["ece"]),
@@ -385,6 +413,9 @@ def summarize_arm(dev_recs, calib_recs, dev_joints, T_soft, T_hard):
         "hard_nll": float(hard["overall"]["nll"]), "hard_ece": float(hard["overall"]["ece"]),
         "hard_bias": bias, "case_exact": float(exact.mean()),
         "case_aurc": float(case_auc(conf.numpy(), exact.numpy())),
+        "case_aurc_expected": float(case_auc_expected(conf_np, exact.numpy())),
+        "case_conf_nunique": int(len(np.unique(conf_np))),
+        "case_conf_tie_frac": tie_frac,
         "choice_acc": float(raw["by_type"]["choice"]["accuracy"]),
         "score_qwk": float(raw["by_type"]["score"]["qwk"]),
         "noul_acc": float(raw["by_type"]["noul"]["accuracy"]),
@@ -447,7 +478,7 @@ def per_case_sufficient(dev_recs, dev_joints):
 
 def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_len, lr=2.5e-5,
               loss_mode="joint", dev_items=None, feature_callback=None,
-              epoch_callback=None, eval_epochs=(4, 6, 8), anchor_mu=0.25):
+              epoch_callback=None, eval_epochs=(4, 6, 8), anchor_mu=0.25, other_lr=1e-4):
     # optimizer groups
     if loss_mode in ("qw_v2", "qw_v21"):
         head = model.scorer.head
@@ -460,7 +491,7 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
                 enc.append(p)
             else:
                 other.append(p)
-        groups = [{"params": other, "lr": 1e-4}]
+        groups = [{"params": other, "lr": other_lr}]
         if enc:
             groups.insert(0, {"params": enc, "lr": lr})
         if loss_mode == "qw_v2":
@@ -469,8 +500,18 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
             groups += head.optimizer_param_groups(head_lr=1e-3, scalar_lr=5e-3, head_wd=0.1)
     else:
         enc, other, special = [], [], []
+        adapter = getattr(getattr(model, "scorer", None), "adapter", None)
+        adapter_nodecay = []
+        if adapter is not None:
+            for n, p in adapter.named_parameters():
+                if p.requires_grad and (n == "alpha" or n.endswith(".theta") or n == "mix"
+                                       or n.endswith("mid.weight")):
+                    adapter_nodecay.append(p)
+        nodecay_ids = {id(p) for p in adapter_nodecay}
         for n, p in model.named_parameters():
             if not p.requires_grad:
+                continue
+            if id(p) in nodecay_ids:
                 continue
             if n.startswith("encoder."):
                 enc.append(p)
@@ -479,11 +520,13 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
                 special.append(p)
             else:
                 other.append(p)
-        groups = [{"params": other, "lr": 1e-4}]
+        groups = [{"params": other, "lr": other_lr}]
         if enc:
             groups.insert(0, {"params": enc, "lr": lr})
         if special:
             groups.append({"params": special, "lr": 1e-2, "weight_decay": 0.0})
+        if adapter_nodecay:
+            groups.append({"params": adapter_nodecay, "lr": other_lr, "weight_decay": 0.0})
     opt = torch.optim.AdamW(groups, weight_decay=0.01)
     updates_per_epoch = math.ceil(len(cases) / 2 / 6)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, updates_per_epoch * epochs), eta_min=1e-6)

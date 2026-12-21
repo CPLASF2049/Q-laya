@@ -1,0 +1,14 @@
+selected 250 dev 100 calib 100
+FROZEN 17 native all
+/root/miniconda3/lib/python3.12/site-packages/torch/_inductor/compile_fx.py:167: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+EPOCH 1/8 loss=1.12593 time=21.05s peak_vram=3.82GB
+EPOCH 2/8 loss=0.96044 time=18.45s peak_vram=3.82GB
+EPOCH 3/8 loss=0.99060 time=18.72s peak_vram=3.82GB
+EPOCH 4/8 loss=0.99832 time=18.89s peak_vram=3.82GB
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:91: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([
+/root/autodl-tmp/QML-laya/scripts/qwv21_step3.py:94: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+STEP3_EVAL {"seed": 17, "arm": "native", "epoch": 4, "raw_macro": 0.4576696730819307, "raw_nll": 1.141808182046247, "raw_acc": 0.494, "choice_acc": 0.5266666666666666, "score_qwk": 0.2330090192457921, "noul_acc": 0.6133333333333333, "hard_ece": 0.05488687917644453, "case_exact": 0.03999999910593033, "case_aurc": 0.9629977620912226, "stats": {}}
+EPOCH 5/8 loss=1.00881 time=18.72s peak_vram=3.82GB
