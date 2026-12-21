@@ -1,0 +1,77 @@
+selected cases 250 workflows {'agent_trace_observability': 63, 'customer_service': 63, 'invoice_processing': 62, 'security_incidents': 62}
+train items 1250 dev 500 calib 500
+EPOCH 1/8 loss=1.71510
+EPOCH 2/8 loss=1.47558
+EPOCH 3/8 loss=1.32832
+EPOCH 4/8 loss=1.31740
+EPOCH 5/8 loss=1.23457
+EPOCH 6/8 loss=1.20394
+EPOCH 7/8 loss=1.18746
+EPOCH 8/8 loss=1.23195
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:350: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([[np.pad(np.asarray(r[2]), (0, 5 - len(r[2]))) for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:351: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+EPS 17 classical_diff_joint raw=-2.990526 eff=0.049039
+DONE v24 17 classical_diff_joint {"raw_macro": 0.7644742017997087, "raw_acc": 0.712, "raw_nll": 0.8791706160750865, "raw_ece": 0.08590690149387376, "soft_nll": 0.8775645119939598, "soft_brier": 0.08398149486974454, "soft_rps": 0.025211034740527823, "hard_nll": 1.0196127340268968, "hard_ece": 0.0488292753355833, "hard_bias": 0.03977950280904774, "case_exact": 0.25999999046325684, "case_aurc": 0.5464619712876915}
+EPOCH 1/8 loss=1.74163
+EPOCH 2/8 loss=1.43162
+EPOCH 3/8 loss=1.42231
+EPOCH 4/8 loss=1.28367
+EPOCH 5/8 loss=1.24592
+EPOCH 6/8 loss=1.24224
+EPOCH 7/8 loss=1.25167
+EPOCH 8/8 loss=1.26182
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:351: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+EPS 17 classical_diff_exactsoftce raw=-2.937606 eff=0.051636
+DONE v24 17 classical_diff_exactsoftce {"raw_macro": 0.7707442969881321, "raw_acc": 0.718, "raw_nll": 0.8775936437242997, "raw_ece": 0.09539111956704105, "soft_nll": 0.875390481600191, "soft_brier": 0.08158822612614071, "soft_rps": 0.025261665311534433, "hard_nll": 0.9970172464501486, "hard_ece": 0.04847697389621685, "hard_bias": 0.022763400137424505, "case_exact": 0.27000001072883606, "case_aurc": 0.5141812631813982}
+EPOCH 1/8 loss=1.74124
+EPOCH 2/8 loss=1.51909
+EPOCH 3/8 loss=1.37526
+EPOCH 4/8 loss=1.34631
+EPOCH 5/8 loss=1.28753
+EPOCH 6/8 loss=1.23821
+EPOCH 7/8 loss=1.21373
+EPOCH 8/8 loss=1.27529
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:351: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+EPS 29 classical_diff_joint raw=-2.930688 eff=0.051985
+DONE v24 29 classical_diff_joint {"raw_macro": 0.7426347152938555, "raw_acc": 0.706, "raw_nll": 0.8961305357471288, "raw_ece": 0.08156784089395992, "soft_nll": 0.8939419964300614, "soft_brier": 0.09537041275434882, "soft_rps": 0.03138976567538862, "hard_nll": 1.0945731997111994, "hard_ece": 0.06831813606829862, "hard_bias": 0.058398918807506583, "case_exact": 0.27000001072883606, "case_aurc": 0.5970012684666026}
+EPOCH 1/8 loss=1.80663
+EPOCH 2/8 loss=1.58532
+EPOCH 3/8 loss=1.46754
+EPOCH 4/8 loss=1.47317
+EPOCH 5/8 loss=1.43445
+EPOCH 6/8 loss=1.42958
+EPOCH 7/8 loss=1.44365
+EPOCH 8/8 loss=1.46998
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:351: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+EPS 29 classical_diff_exactsoftce raw=-2.933904 eff=0.051823
+DONE v24 29 classical_diff_exactsoftce {"raw_macro": 0.6685284991017476, "raw_acc": 0.634, "raw_nll": 0.9949737996511355, "raw_ece": 0.03733277935656096, "soft_nll": 0.9831216474759885, "soft_brier": 0.14166089917338057, "soft_rps": 0.05108978157187079, "hard_nll": 1.073847280282272, "hard_ece": 0.0474854173266124, "hard_bias": 0.03101344835758213, "case_exact": 0.23999999463558197, "case_aurc": 0.5603304789392809}
+EPOCH 1/8 loss=1.71998
+EPOCH 2/8 loss=1.49842
+EPOCH 3/8 loss=1.36584
+EPOCH 4/8 loss=1.32539
+EPOCH 5/8 loss=1.28015
+EPOCH 6/8 loss=1.22925
+EPOCH 7/8 loss=1.20636
+EPOCH 8/8 loss=1.25654
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:351: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+EPS 43 classical_diff_joint raw=-2.923096 eff=0.052371
+DONE v24 43 classical_diff_joint {"raw_macro": 0.7394304749623899, "raw_acc": 0.698, "raw_nll": 0.899351690983004, "raw_ece": 0.07519724463680016, "soft_nll": 0.8948683300263788, "soft_brier": 0.09385009487490399, "soft_rps": 0.027075494330510735, "hard_nll": 1.0345666509935054, "hard_ece": 0.05001995081705432, "hard_bias": 0.03751090598106388, "case_exact": 0.20000000298023224, "case_aurc": 0.6410956266666945}
+EPOCH 1/8 loss=1.66837
+EPOCH 2/8 loss=1.47928
+EPOCH 3/8 loss=1.38946
+EPOCH 4/8 loss=1.27890
+EPOCH 5/8 loss=1.23025
+EPOCH 6/8 loss=1.21182
+EPOCH 7/8 loss=1.20997
+EPOCH 8/8 loss=1.19931
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:351: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+EPS 43 classical_diff_exactsoftce raw=-3.022138 eff=0.047548
+DONE v24 43 classical_diff_exactsoftce {"raw_macro": 0.7532093372786623, "raw_acc": 0.708, "raw_nll": 0.8679334343090965, "raw_ece": 0.07961626950322266, "soft_nll": 0.8663148284582177, "soft_brier": 0.07742001069520317, "soft_rps": 0.022792040804264432, "hard_nll": 1.0222762166811197, "hard_ece": 0.059164551054538175, "hard_bias": 0.0414554076194763, "case_exact": 0.28999999165534973, "case_aurc": 0.46955957311642427}
+STEP_B1_DONE v24 classicaldiff

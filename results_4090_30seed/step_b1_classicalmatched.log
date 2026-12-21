@@ -1,0 +1,41 @@
+selected cases 250 workflows {'agent_trace_observability': 63, 'customer_service': 63, 'invoice_processing': 62, 'security_incidents': 62}
+train items 1250 dev 500 calib 500
+EPOCH 1/8 loss=1.71683
+EPOCH 2/8 loss=1.50041
+EPOCH 3/8 loss=1.39811
+EPOCH 4/8 loss=1.44234
+EPOCH 5/8 loss=1.34391
+EPOCH 6/8 loss=1.34182
+EPOCH 7/8 loss=1.31688
+EPOCH 8/8 loss=1.30507
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:419: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([[np.pad(np.asarray(r[2]), (0, 5 - len(r[2]))) for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:420: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 17 classical_diff_matched_joint {"eps": -2.946946144104004, "topo_scale": 0.5657263994216919, "log_tau": [-0.023593734949827194, -0.024427391588687897, 0.08079569786787033], "eps_eff": 0.051168087869882584, "topo_scale_eff": 1.0154937505722046, "diffusion_rate": 0.05196087346059519}
+DONE v24 17 classical_diff_matched_joint {"raw_macro": 0.7675030074429362, "raw_acc": 0.716, "raw_nll": 0.8921342474445814, "raw_ece": 0.09934209823051948, "soft_nll": 0.891577198991484, "soft_brier": 0.08977287659445375, "soft_rps": 0.02894101323294989, "hard_nll": 0.9826326097267365, "hard_ece": 0.044941987985529674, "hard_bias": 0.0017607893943787367, "case_exact": 0.25999999046325684, "case_aurc": 0.5279065731437192}
+EPOCH 1/8 loss=1.77161
+EPOCH 2/8 loss=1.49401
+EPOCH 3/8 loss=1.43935
+EPOCH 4/8 loss=1.43183
+EPOCH 5/8 loss=1.40595
+EPOCH 6/8 loss=1.37473
+EPOCH 7/8 loss=1.34995
+EPOCH 8/8 loss=1.34736
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:420: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 29 classical_diff_matched_joint {"eps": -2.879915714263916, "topo_scale": 0.6325553059577942, "log_tau": [0.010163710452616215, -0.029610127210617065, -0.007130349520593882], "eps_eff": 0.054620273411273956, "topo_scale_eff": 1.0586283206939697, "diffusion_rate": 0.057822568317222434}
+DONE v24 29 classical_diff_matched_joint {"raw_macro": 0.7714557670772676, "raw_acc": 0.722, "raw_nll": 0.9028261520209788, "raw_ece": 0.10125141910727085, "soft_nll": 0.8990502479361006, "soft_brier": 0.09476936184156842, "soft_rps": 0.033136311430786984, "hard_nll": 1.014202588816563, "hard_ece": 0.062311938497256344, "hard_bias": 0.006111560702323993, "case_exact": 0.27000001072883606, "case_aurc": 0.580678439956144}
+EPOCH 1/8 loss=1.73671
+EPOCH 2/8 loss=1.49348
+EPOCH 3/8 loss=1.41473
+EPOCH 4/8 loss=1.35877
+EPOCH 5/8 loss=1.29087
+EPOCH 6/8 loss=1.26069
+EPOCH 7/8 loss=1.22327
+EPOCH 8/8 loss=1.25421
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:420: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 43 classical_diff_matched_joint {"eps": -2.937781810760498, "topo_scale": 0.5748584270477295, "log_tau": [0.010420475155115128, -0.03784934803843498, 0.08244520425796509], "eps_eff": 0.051627207547426224, "topo_scale_eff": 1.0213276147842407, "diffusion_rate": 0.052728292742383776}
+DONE v24 43 classical_diff_matched_joint {"raw_macro": 0.7432925699164912, "raw_acc": 0.722, "raw_nll": 0.8959988490470341, "raw_ece": 0.08246866658145305, "soft_nll": 0.8903037226242407, "soft_brier": 0.09049620588551191, "soft_rps": 0.026855296654877008, "hard_nll": 0.9941430892621986, "hard_ece": 0.03656886157635046, "hard_bias": 0.007843565464019764, "case_exact": 0.30000001192092896, "case_aurc": 0.4943655855100546}
+STEP_B1_DONE v24 classicalmatched

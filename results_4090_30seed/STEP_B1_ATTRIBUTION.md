@@ -41,11 +41,15 @@ Stop Step C. The existing evidence points to an ACL empirical/boundary paper.
 ## Follow-up correction (improvement 1 clampcheck, 2026-12-21)
 
 The two additional arms (`native_clamped_joint` = 0.7648 and
-`qcase_noent_exactsoftce` = 0.7696) show that neither a pure clamp artifact nor
-a super-additive synergy explains the 0.7797 NoEnt peak. The original +2.71pp
-decomposes into roughly +1.69pp QW-Lite architecture and +1.01pp joint loss,
-with a -0.21pp Macro interaction (roughly additive). The joint loss is real, not
-a truncation artifact, and it does improve Raw NLL only in the QCase setting.
-Accordingly, the phrase "joint-loss x mixing interaction" above should be read
-as "two additive contributions, plus a separate NLL interaction." See
-`STEP_B1_CLAMPCHECK.md`.
+`qcase_noent_exactsoftce` = 0.7696) plus the complete six-arm 2x3 factorial show
+that the pure clamp artifact is rejected, but the components are not simply
+additive. Same-loss architecture gaps are +0.60pp under pure RLCD, +3.17pp
+under exact softCE, and +1.49pp under clamped joint. Under exact softCE, Native
+degrades (0.7526 -> 0.7379) while QW-Lite improves (0.7586 -> 0.7696); under
+clamped joint, the loss raises Native by +1.22pp and QW-Lite by +2.11pp. The
+original +2.71pp is +1.22pp joint loss on Native plus +1.49pp QW-Lite
+architecture under joint; the architecture advantage is larger than at pure
+RLCD by +0.89pp. The earlier "-0.21pp interaction" came from mixing pure RLCD
+Native with exact-softCE QW-Lite, and should be disregarded. The joint loss is
+real, not a truncation artifact, and it improves Raw NLL only in the QCase
+setting. See `STEP_B1_CLAMPCHECK.md` and `STEP_B1_FACTORIAL.md`.

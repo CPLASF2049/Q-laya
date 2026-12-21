@@ -1,0 +1,17 @@
+selected cases 250 workflows {'agent_trace_observability': 63, 'customer_service': 63, 'invoice_processing': 62, 'security_incidents': 62}
+train items 1250 dev 500 calib 500
+EPOCH 1/8 loss=1.74709
+EPOCH 2/8 loss=1.62819
+EPOCH 3/8 loss=1.51278
+EPOCH 4/8 loss=1.54368
+EPOCH 5/8 loss=1.43542
+EPOCH 6/8 loss=1.47099
+EPOCH 7/8 loss=1.44188
+EPOCH 8/8 loss=1.40623
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:428: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([[np.pad(np.asarray(r[2]), (0, 5 - len(r[2]))) for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:429: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 17 classical_diff_rawinit_joint {"eps": -0.5107360482215881, "eps_eff": 0.47003722190856934}
+DONE v24 17 classical_diff_rawinit_joint {"raw_macro": 0.71104948837917, "raw_acc": 0.688, "raw_nll": 0.9557661659990674, "raw_ece": 0.14122185719651958, "soft_nll": 0.9503634358583591, "soft_brier": 0.12411637656308623, "soft_rps": 0.02955149865321548, "hard_nll": 1.043035665408945, "hard_ece": 0.055284947817725104, "hard_bias": 0.033395202696323456, "case_exact": 0.2199999988079071, "case_aurc": 0.5465744839994277}
+EPOCH 1/8 loss=1.78621

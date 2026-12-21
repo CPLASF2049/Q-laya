@@ -35,55 +35,67 @@ Per-seed `raw_macro`:
 - QCase NoEnt + exact softCE: 0.7579 / 0.7768 / 0.7740
 - QCase NoEnt (original): 0.7813 / 0.7902 / 0.7677
 
-Mean `raw_macro` effects:
+## Corrected 2x3 factorial view (same-loss comparisons)
 
-| Effect | Macro effect |
-|---|---:|
-| QW-Lite architecture (QCase vs Native, under exact softCE) | +1.69pp |
-| Joint loss on QCase (NoEnt vs exact softCE) | +1.01pp |
-| Joint loss on Native (clamped joint vs Native) | +1.22pp |
-| QCase architecture under clamped joint (NoEnt vs Native+joint) | +1.49pp |
-| Interaction (super-additivity) | **-0.21pp** |
+The earlier 2x2 written in this report mixed losses: Native was pure RLCD while
+the QCase row was exact softCE. That is not an architecture effect. The correct
+six-arm factorial uses the same loss on both architectures:
+
+| Training loss | Native Macro / Raw NLL | QW-Lite Macro / Raw NLL | Same-loss architecture gap |
+|---|---:|---:|---:|
+| Pure RLCD | 0.7526 / 0.8783 | 0.7586 / 0.8947 | **+0.60pp** (NLL +0.0164) |
+| RLCD + 0.75 exact softCE | 0.7379 / 0.9056 | 0.7696 / 0.8829 | **+3.17pp** (NLL -0.0227) |
+| RLCD + 0.15 clamped joint | 0.7648 / 0.8791 | 0.7797 / 0.8735 | **+1.49pp** (NLL -0.0056) |
+
+Same-loss loss effects:
+
+- On Native: exact softCE is **-1.47pp** (0.7526 -> 0.7379), clamped joint is
+  **+1.22pp** (0.7526 -> 0.7648).
+- On QW-Lite: exact softCE is **+1.10pp** (0.7586 -> 0.7696), clamped joint is
+  **+2.11pp** (0.7586 -> 0.7797).
+- A 2x2 using the same-loss joint/no-joint cells has an interaction contrast of
+  **+0.89pp** (architecture advantage grows from +0.60pp to +1.49pp when the
+  clamped joint term is added). The exact-softCE row shows an even larger
+  interaction: Native degrades while QW-Lite improves.
 
 ## Answer
 
-**Neither "pure clamp artifact" nor "super-additive synergy" is supported.**
+**The pure clamp artifact is rejected, and the QW-Lite effect is a real
+architecture-dependent anti-overfitting effect, not a super-additive quantum
+miracle.**
 
 1. **The clamp artifact cannot explain the whole jump.** Adding the exact same
-   clamped joint loss to Native gives 0.7648, not 0.7797. It raises Native by
-   only +1.22pp and does not reproduce the NoEnt peak.
-2. **QW-Lite without clamp is real but not the whole story.** Removing
-   `JointLoss`/clamp from QCase (exact softCE) still gives 0.7696, +1.70pp over
-   Native and +2.67pp CaseEx. So QW-Lite is not merely a truncation side effect.
-3. **For Macro the two ingredients are additive, not synergistic.** The original
-   +2.71pp is approximately +1.69pp QCase architecture + +1.01pp joint loss
-   (or +1.22pp joint + +1.49pp architecture). The 2x2 interaction is -0.21pp.
-4. **The joint loss is still an active ingredient, and its benefit is
-   architecture-dependent for NLL.** Raw NLL: QCase exact 0.8829 -> NoEnt 0.8735
-   (-0.0094), while Native 0.8783 -> Native+joint 0.8791 (+0.0008). The
-   interaction on NLL is -0.0102 (lower is better), so the clamped joint loss
-   helps calibration only in the QCase setting.
-5. **No clean calibration win.** Original NoEnt has the best Macro/Overall/Soft
-   NLL/CaseEx/CaseAURC, but worse Raw ECE (0.1018) and Hard ECE (0.0546). The
-   exact softCE arm is the best on Hard ECE (0.0349) but worse on Raw NLL
-   (0.8829 vs 0.8735) and Raw ECE (0.0967 vs 0.0902).
-
-**Corrected interpretation of the earlier attribution:** the joint loss is not
-a mere loss-scale or truncation artifact, and the QCase gain is not purely a
-joint-loss x mixing interaction. The +2.71pp peak is the *combination* of two
-positive, roughly additive contributions (QW-Lite architecture and the clamped
-joint objective). There is a genuine interaction for Raw NLL, but it does not
-produce a super-additive Macro jump.
+   clamped joint loss to Native gives 0.7648, not 0.7797. The same-loss QW-Lite
+   advantage under clamped joint is still **+1.49pp** (Macro) and **+5.66pp**
+   CaseEx (0.3033 vs 0.2467), with CaseAURC 0.4934 vs 0.5398.
+2. **QW-Lite wins at every loss level, and its advantage grows with added
+   supervision.** Same-loss architecture gaps are +0.60pp (RLCD), +3.17pp
+   (exact softCE), and +1.49pp (clamped joint). Under exact softCE, Native
+   overfits (Macro -1.47pp, NLL 0.8783 -> 0.9056) while QW-Lite improves
+   (+1.10pp, NLL 0.8947 -> 0.8829). This is the real "anti-overfitting synergy".
+3. **The original +2.71pp peak decomposes on the actual joint-loss axis as
+   +1.22pp (joint loss on Native) + +1.49pp (QW-Lite architecture under joint).
+   The architecture effect is larger than the pure-RLCD architecture effect
+   (+0.60pp) by +0.89pp; calling the components simply "additive" was wrong.
+4. **NLL and calibration remain mixed.** The joint loss improves QW-Lite Raw
+   NLL (0.8947 -> 0.8735) but not Native Raw NLL (0.8783 -> 0.8791). Original
+   NoEnt still has worse Raw ECE (0.1018) and Hard ECE (0.0546); exact softCE
+   has the best Hard ECE (0.0349) but worse Raw NLL/ECE than Native.
+5. **Remaining confound.** QW-Lite's NoEnt head is a coherent single-question
+   complex unitary (it is not phase-free), while the 3-loss matrix alone cannot
+   separate coherent amplitude mixing from ordinary topology smoothing. A
+   same-data 1-parameter classical Markov-diffusion control is the next test.
+   That control has now been run; see `STEP_B1_FACTORIAL.md`.
 
 ## Decision
 
-- Improvement 1 is settled: reject the pure clamp-artifact explanation; accept a
-  real but modest QW-Lite contribution plus a real joint-loss contribution.
-- The effect is still small and based on 3 seeds / 250 cases with no old test;
-  no significance claim is made.
-- Do not launch Step C as a "clean QW-Lite" claim. The current evidence supports
-  the empirical/boundary direction; a larger 2x2 follow-up is optional and needs
-  an explicit user decision.
+- Improvement 1 is settled: reject the pure clamp-artifact explanation; accept
+  that QW-Lite and supervision interact as an anti-overfitting effect on this
+  small 3-seed / 250-case dev split.
+- The 1-parameter and capacity-matched classical diffusion controls both lose
+  clearly; the current 3-seed evidence supports Fork A, pending the 10-seed
+  confirmation.
+- No significance claim is made from 3 seeds / 100 dev cases.
 
 Artifacts:
 - `step_b1_clampcheck.json`, `step_b1_clampcheck.log`

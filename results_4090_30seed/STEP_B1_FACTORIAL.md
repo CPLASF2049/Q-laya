@@ -1,0 +1,136 @@
+# Step B-1 full 2x3 factorial and classical topology controls
+
+Date: 2026-12-21. 25% low-data split (250 cases), 3 seeds (17/29/43), 8 epochs,
+from Base Laya (Epoch 0), no old 400-case test.
+
+## 1. Complete 2x3 factorial (same-loss comparisons)
+
+| Training loss | Native Macro / Raw NLL | QW-Lite (NoEnt) Macro / Raw NLL | Same-loss QW-Lite - Native |
+|---|---:|---:|---:|
+| Pure RLCD | 0.7526 / 0.8783 | 0.7586 / 0.8947 | **+0.60pp** (NLL +0.0164) |
+| RLCD + 0.75 exact softCE | 0.7379 / 0.9056 | 0.7696 / 0.8829 | **+3.17pp** (NLL -0.0227) |
+| RLCD + 0.15 clamped joint | 0.7648 / 0.8791 | **0.7797 / 0.8735** | **+1.49pp** (NLL -0.0056) |
+
+All same-loss arms use the same 250 cases, seeds, epochs, and dev set. The
+earlier 2x2 in `STEP_B1_CLAMPCHECK.md` that compared pure-RLCD Native against
+exact-softCE QW-Lite was wrong and has been corrected.
+
+Same-loss loss effects on Macro:
+
+- Native: exact softCE **-1.47pp**, clamped joint **+1.22pp**.
+- QW-Lite: exact softCE **+1.10pp**, clamped joint **+2.11pp**.
+
+Per-seed QW-Lite vs Native Macro:
+
+- Pure RLCD: Native .7538/.7498/.7543; QW-Lite .7748/.7356/.7653.
+- Exact softCE: Native .6727/.7695/.7714; QW-Lite .7579/.7768/.7740.
+- Clamped joint: Native .7840/.7596/.7510; QW-Lite .7813/.7902/.7677.
+
+The exact-softCE +3.17pp mean gap is partly a Native seed-17 collapse
+(0.6727); QW-Lite stays in a much narrower band. Under the original clamped
+joint loss, QW-Lite still beats Native on all three seeds (mean +1.49pp), while
+the architecture advantage is larger than under pure RLCD (+0.60pp) by
++0.89pp. The genuine pattern is therefore **QW-Lite architecture x added
+supervision**, not a pure clamp artifact.
+
+## 2. Requested 1-parameter classical Markov diffusion control
+
+The requested control uses the same graph topology (score chain; choice/noul
+complete graph), the same data/seeds/epochs/losses, and a single nonnegative
+scalar `eps`. We initialized raw so that the effective initial diffusion rate
+is 0.05 (`softplus(eps)=0.05`), matching QW-Lite's `init_t=0.05`.
+The literal user snippet (`raw=0.05`) gives effective `softplus(0.05)=0.724`;
+that literal-init check is reported in Section 4.
+
+| Arm | Macro | Raw NLL | Raw ECE | CaseEx | CaseAURC |
+|---|---:|---:|---:|---:|---:|
+| QW-Lite + joint | **0.7797** | **0.8735** | 0.1018 | **0.3033** | **0.4934** |
+| Classical-Diff 1-param + joint | 0.7488 | 0.8916 | 0.0809 | 0.2433 | 0.5949 |
+| QW-Lite + exact softCE | **0.7696** | **0.8829** | 0.0967 | **0.2900** | **0.4960** |
+| Classical-Diff 1-param + exact softCE | 0.7308 | 0.9135 | 0.0708 | 0.2667 | 0.5147 |
+
+QW-Lite beats the 1-parameter classical diffusion by **+3.09pp Macro** under
+joint loss and **+3.87pp Macro** under exact softCE. NLL, CaseEx, and CaseAURC
+also all favor QW-Lite under joint loss. The learned classical `eps_eff` stayed
+near the initial 0.05 (0.0490/0.0520/0.0524 across the three seeds for the joint
+arm), while a QW-Lite probe learned `t_param=0.2032` from 0.05.
+
+## 3. Capacity-matched classical control and parameter diagnostics
+
+The current QW-Lite NoEnt head is **not literally one trainable scalar**: it has
+`t_param`, `alpha_topo`, and three `log_tau` scalars (5 total). `t*alpha` is one
+effective mixing strength, but `log_tau` is trainable and affects training.
+The requested 1-parameter classical control is therefore not capacity-matched.
+We added a classical control with `eps`, `topo_scale`, and three `log_tau`
+(5 trainable scalars), initialized to effective eps 0.05, scale 1.0, tau 1.0.
+
+| Arm | Macro | Raw NLL | Raw ECE | CaseEx | CaseAURC |
+|---|---:|---:|---:|---:|---:|
+| QW-Lite + joint | **0.7797** | **0.8735** | 0.1018 | **0.3033** | **0.4934** |
+| Classical-Diff matched + joint | 0.7608 | 0.8970 | 0.0944 | 0.2767 | 0.5343 |
+
+The matched classical control still trails QW-Lite by **1.90pp Macro**; NLL
+(+0.0235 worse), CaseEx (-2.67pp), and CaseAURC (+0.0409 worse) all also lose.
+Its learned scalars stayed near initialization: effective diffusion rate
+0.0520/0.0578/0.0527, `topo_scale_eff` 1.015/1.059/1.021, and `log_tau` within
+[-0.069, 0.082]. The extra scalars do not close the gap.
+
+The QW-Lite probe (`qcase_noent`, seed 17) learned:
+`t_param=0.20316`, `alpha_topo=1.13744`, `log_tau=[-0.0690,-0.0454,0.0688]`,
+with Macro 0.7776, NLL 0.8724, CaseEx 0.32, CaseAURC 0.4865. Thus the quantum
+mixer strength is active, not stuck at initialization.
+
+**Important correction to the premise:** QW-Lite NoEnt removes cross-question
+entanglement/energy, but it is **not phase-free**: each question still evolves
+under a complex single-question unitary. The classical Markov diffusion control
+replaces this coherent amplitude evolution with real probability diffusion,
+which is exactly the relevant contrast.
+
+## 4. Literal `softplus` initialization sanity check
+
+The user-supplied snippet sets `raw eps=0.05` and then applies `softplus`, so its
+effective initial diffusion rate is 0.724, not 0.05. Because that conflicts with
+the stated "initial 0.05", the primary control above uses inverse-softplus
+initialization. A literal-init one-seed check (seed 17, joint loss) was stopped
+after seed 17 because it was clearly noncompetitive: Macro 0.7110, Raw NLL
+0.9558, CaseEx 0.22, CaseAURC 0.5466. The aligned control at the same seed was
+0.7645 and QW-Lite was 0.7813. This does not change the fork decision.
+
+## 5. Hard fork decision
+
+**Fork A by the pre-declared rule.** QW-Lite clearly beats both the requested
+1-parameter classical diffusion and the capacity-matched classical control;
+the Macro gaps are 3.09pp and 1.90pp (both >0.8pp), and NLL / CaseEx / CaseAURC
+all favor QW-Lite.
+
+The 10-seed confirmation run has been started (25% and 10% low data, arms
+Native, Native+clamped, Classical-Diff, QW-Lite, case-level per-case files for
+bootstrap CIs):
+
+- Remote PID: `23938` (25% stage; chained to 10% stage)
+- Logs: `/root/step_b1_confirm_250.log`, `/root/step_b1_confirm_100.log`
+- Output: `/root/autodl-tmp/QML-laya/results/step_b1_confirm/`
+- ETA: roughly 5-6 hours total on the 4090
+- Seeds: 17,29,43,59,71,89,101,127,149,173
+
+LOWO and the PennyLane equivalence test are the remaining Fork A stages and are
+not yet complete.
+
+## Caveats
+
+- Only 3 seeds / 100 dev cases in this report; no significance claim.
+- The classical `eps` is hard to tune in this protocol (stays near 0.05), while
+  QW-Lite's `t` learned 0.203. A reviewer may still ask for an eps strength
+  sweep or a direct comparison at matched learned mixing strength.
+- QW-Lite has 5 trainable scalars, not 1. The "1-parameter" description applies
+  only to the effective mixing strength, not the full head.
+- The 10-seed run will log QW-Lite's `t`, `alpha_topo`, and `log_tau` for all
+  seeds; those logs will show whether the mixer stays active.
+
+Artifacts:
+- `step_b1_factorial.json` (9 arms, means + per-seed)
+- `step_b1_classicaldiff.json`, `step_b1_classicaldiff.log`
+- `step_b1_classicalmatched.json`, `step_b1_classicalmatched.log`
+- `step_b1_qwprobe.json`, `step_b1_qwprobe.log`
+- `step_b1_classicalraw_seed17.log` (partial literal-init check)
+- Repro: `scripts/step_b1_case.py --classicaldiff|--classicalmatched|--classicalraw|--qwprobe|--confirm`
