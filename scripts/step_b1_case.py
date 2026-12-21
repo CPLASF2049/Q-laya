@@ -35,6 +35,25 @@ from qcase_v23 import (  # noqa: E402
 from cd_qcase import CDQCaseEntangledHead, fit_temperature_matched  # noqa: E402
 
 
+def seed_everything(seed: int) -> None:
+    """Seed all local RNGs; call at every (seed, arm) entry."""
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+
+def set_deterministic() -> None:
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    if hasattr(torch.backends.cuda, "enable_flash_sdp"):
+        torch.backends.cuda.enable_flash_sdp(False)
+        torch.backends.cuda.enable_mem_efficient_sdp(False)
+        torch.backends.cuda.enable_math_sdp(True)
+    torch.use_deterministic_algorithms(True)
+
+
 class CaseScorer(nn.Module):
     def __init__(self, old_scorer, d_model, kind, no_ent=False):
         super().__init__()
@@ -351,10 +370,19 @@ def main():
     ap.add_argument("--confirm", action="store_true")
     ap.add_argument("--n-cases", type=int, default=250)
     ap.add_argument("--per-case", action="store_true")
+    ap.add_argument("--arms", default=None, help="comma-separated arm override for repro checks")
+    ap.add_argument("--legacy-rng", action="store_true", help="do not reseed at each (seed, arm) entry")
+    ap.add_argument("--deterministic", action="store_true", help="enable deterministic CUDA kernels")
     args = ap.parse_args()
-    random.seed(0)
-    np.random.seed(0)
-    torch.manual_seed(0)
+    if args.deterministic:
+        set_deterministic()
+    if args.legacy_rng:
+        # Exact pre-fix global seed block (no per-arm reset, no CUDA manual seed call).
+        random.seed(0)
+        np.random.seed(0)
+        torch.manual_seed(0)
+    else:
+        seed_everything(0)
     device = torch.device(args.device)
     rows = read_data(str(Path(args.data_dir) / "train.jsonl"))
     dev_rows = read_data(str(Path(args.data_dir) / "dev.jsonl"))
@@ -397,10 +425,14 @@ def main():
     else:
         arms = (["native", "crf", "qcase", "qcase_noent"] if args.variant == "v24"
                 else ["native", "crf", "cd", "qcase"])
+    if args.arms:
+        arms = [a.strip() for a in args.arms.split(",") if a.strip()]
     out = {}
     for seed in [int(x) for x in args.seeds.split(",") if x.strip()]:
         out[str(seed)] = {}
         for arm in arms:
+            if not args.legacy_rng:
+                seed_everything(seed)
             kind = {"native_softce": "native", "qcase_noent_l0": "qcase_noent"}.get(arm, arm)
             kind = {"native_clamped_joint": "native", "qcase_noent_exactsoftce": "qcase_noent"}.get(arm, kind)
             kind = {

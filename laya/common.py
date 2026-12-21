@@ -894,6 +894,14 @@ def build_model(cfg: Dict, encoder_dir: Optional[str] = None, pretrained: bool =
     return DecisionModel(enc, head_layers, n_act)
 
 
+def _det_cumsum_last(x: torch.Tensor) -> torch.Tensor:
+    """Deterministic prefix sum over the last dimension (avoids nondeterministic cumsum_cuda_kernel)."""
+    parts = [x[..., 0]]
+    for i in range(1, x.shape[-1]):
+        parts.append(parts[-1] + x[..., i])
+    return torch.stack(parts, dim=-1)
+
+
 def proper_reward(
     q: torch.Tensor,
     target: torch.Tensor,
@@ -916,8 +924,8 @@ def proper_reward(
     is_score = (qtype == QTYPES["score"]).float()
     if is_score.any():
         k = mask.sum(-1).clamp(min=2).float()
-        cdf_q = torch.cumsum(q, -1)
-        cdf_t = torch.cumsum(target, -1)
+        cdf_q = _det_cumsum_last(q)
+        cdf_t = _det_cumsum_last(target)
         rps = (((cdf_q - cdf_t) ** 2) * mask).sum(-1) / (k - 1)
         r = r - w_rps * rps * is_score
     return r

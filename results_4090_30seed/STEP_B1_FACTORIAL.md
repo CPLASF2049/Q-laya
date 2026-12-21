@@ -3,6 +3,14 @@
 Date: 2026-12-21. 25% low-data split (250 cases), 3 seeds (17/29/43), 8 epochs,
 from Base Laya (Epoch 0), no old 400-case test.
 
+> **2026-12-21 22:20 update — both the 3-seed and 10-seed 25% numbers are
+> invalid for a strict comparison.** The script had no per-arm RNG reset and no
+> deterministic CUDA mode. The 10-seed 25% numbers in Section 6 were produced
+> under that polluted protocol; do not use them as final evidence. The bug and
+> the fixed deterministic protocol are documented in `BUG_REPRO_RNG.md`. Clean
+> seed-17 (8 epochs): Native 0.7597 vs QW-Lite 0.7226; one seed only. A clean
+> 10-seed confirmation is pending.
+
 > **2026-12-21 19:30 update: the 10-seed 25% confirmation reverses the 3-seed
 > Fork A.** QW-Lite's 10-seed mean is 0.7226, below Native 0.7442 and
 > Classical-Diff 0.7428; QW-Lite loses by 2.16pp vs Native and 2.03pp vs
@@ -134,7 +142,12 @@ script is written and dry-run verified (`scripts/step_b1_lowo.py`); the 10,000-
 resample paired bootstrap/Holm script is also written
 (`scripts/step_b1_confirm_bootstrap.py`). LOWO training has not started yet.
 
-## 6. 10-seed 25% confirmation update (2026-12-21 19:30)
+## 6. 10-seed 25% confirmation update (2026-12-21 19:30) — INVALIDATED
+
+**22:20 update:** this entire section was produced by the RNG-polluted,
+non-deterministic script. The fork verdict below is therefore not valid; see
+`BUG_REPRO_RNG.md`. The clean seed-17 result is negative
+(Native 0.7597, QW-Lite 0.7226), but a clean 10-seed rerun is required.
 
 The first 10-seed arm (25% / 250 cases, 100 dev cases, 10,000 case-level paired
 bootstrap draws) has completed. All four requested arms are in; the separate

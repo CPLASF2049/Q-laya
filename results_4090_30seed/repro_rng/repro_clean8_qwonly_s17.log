@@ -1,0 +1,17 @@
+selected cases 250 workflows {'agent_trace_observability': 63, 'customer_service': 63, 'invoice_processing': 62, 'security_incidents': 62}
+train items 1250 dev 500 calib 500
+EPOCH 1/8 loss=1.76856
+EPOCH 2/8 loss=1.51264
+EPOCH 3/8 loss=1.39719
+EPOCH 4/8 loss=1.34301
+EPOCH 5/8 loss=1.35609
+EPOCH 6/8 loss=1.29982
+EPOCH 7/8 loss=1.31758
+EPOCH 8/8 loss=1.33193
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:460: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([[np.pad(np.asarray(r[2]), (0, 5 - len(r[2]))) for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:461: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+PARAMS 17 qcase_noent {"t_param": 0.16787037253379822, "alpha_topo": 1.0939209461212158, "log_tau": [-0.02209683135151863, -0.03625243529677391, 0.04088497534394264]}
+DONE v24 17 qcase_noent {"raw_macro": 0.722557188184933, "raw_acc": 0.694, "raw_nll": 0.9131817695452848, "raw_ece": 0.10357443739838441, "soft_nll": 0.9115994916490311, "soft_brier": 0.10498815711650479, "soft_rps": 0.035905465551182, "hard_nll": 1.0593483435792923, "hard_ece": 0.058412587345183606, "hard_bias": 0.043104949116706925, "case_exact": 0.2800000011920929, "case_aurc": 0.5482898540130658}
+STEP_B1_DONE v24 

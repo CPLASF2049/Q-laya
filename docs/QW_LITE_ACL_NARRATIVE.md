@@ -1,7 +1,17 @@
 # ACL 论文双段式主叙事草稿（QW-Lite）
 
-Date: 2026-12-21. Status: draft while the 10-seed low-data confirmation is running.
+Date: 2026-12-21. Status: draft; the old 3-seed/10-seed runs are invalid for a
+strict comparison and a clean confirmation is pending.
 This document is a paper-planning artifact, not a final results report.
+
+> **2026-12-21 22:20 alert: the old 3-seed and 10-seed 25% results were both
+> produced by an RNG-polluted, non-deterministic script.** The script did not
+> reseed per `(seed, arm)` and did not control nondeterministic CUDA kernels.
+> The 19:30 Fork B reversal below is therefore not a valid clean comparison.
+> A fixed deterministic protocol is documented in `BUG_REPRO_RNG.md`. Clean
+> seed-17 (8 epochs): Native 0.7597 vs QW-Lite 0.7226, so the clean evidence
+> currently leans negative, but it is one seed. A clean 10-seed confirmation is
+> pending. Do not treat either Fork A or Fork B as final.
 
 > **2026-12-21 19:30 alert: the 10-seed 25% confirmation does not reproduce the
 > 3-seed Fork A.** QW-Lite mean Macro is 0.7226 vs Native 0.7442 and

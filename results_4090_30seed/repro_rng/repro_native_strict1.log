@@ -1,0 +1,11 @@
+selected cases 250 workflows {'agent_trace_observability': 63, 'customer_service': 63, 'invoice_processing': 62, 'security_incidents': 62}
+train items 1250 dev 500 calib 500
+/root/miniconda3/lib/python3.12/site-packages/torch/_inductor/compile_fx.py:167: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+EPOCH 1/1 loss=0.93721
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:460: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([[np.pad(np.asarray(r[2]), (0, 5 - len(r[2]))) for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+/root/autodl-tmp/QML-laya/scripts/step_b1_case.py:461: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([[np.arange(5) < r[3] for r in calib_recs[i*5:(i+1)*5]] for i in range(100)])
+DONE v24 17 native {"raw_macro": 0.5538497783564277, "raw_acc": 0.534, "raw_nll": 1.0433117826122533, "raw_ece": 0.0551776427119808, "soft_nll": 1.0437960027055007, "soft_brier": 0.17915565139281694, "soft_rps": 0.06310809837096794, "hard_nll": 1.1000055994087734, "hard_ece": 0.049412623588181874, "hard_bias": 0.03344403320550915, "case_exact": 0.09000000357627869, "case_aurc": 0.8869204239528726}
+STEP_B1_DONE v24 
