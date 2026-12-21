@@ -2,6 +2,11 @@
 
 Date: 2026-12-21 23:42. Spec: `docs/qw_v2.md`.
 
+**Final status (2026-12-22 00:53): Stage 1 complete; verdict No-Go.** Full
+results are in `QW_V2_STAGE1_REPORT.md`. The run produced no NaN after the
+masked-log fix; QW-v2 was stable and beat Native on mean Macro/Raw NLL, but won
+only 1/3 seeds on Macro, so the pre-declared Go/No-Go rule is not met.
+
 ## Launch
 
 Remote project `/root/autodl-tmp/QML-laya`. Current Process PID `48838` (Python
