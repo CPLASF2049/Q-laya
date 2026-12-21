@@ -7,8 +7,9 @@ from Base Laya (Epoch 0), no old 400-case test.
 > Fork A.** QW-Lite's 10-seed mean is 0.7226, below Native 0.7442 and
 > Classical-Diff 0.7428; QW-Lite loses by 2.16pp vs Native and 2.03pp vs
 > Classical-Diff (Holm p=0.003 for both). The 3-seed 0.7797 was not reproduced.
-> The paper direction must pivot to Fork B; the 10% and matched runs are still
-> running and have not been stopped. See Section 6.
+> The working paper direction is Fork B, provisionally pending a same-seed
+> reproducibility check; the 10% and matched runs are still running and have not
+> been stopped. See Section 6.
 
 ## 1. Complete 2x3 factorial (same-loss comparisons)
 
@@ -165,12 +166,41 @@ The QW-Lite mixer is active in all 10 seeds (`t_param` 0.150-0.211,
 `alpha_topo` 1.085-1.151), so the negative result is not a dead-parameter
 artifact.
 
-**Fork verdict update:** 25% 10-seed triggers **Fork B**. The low-data
+Same-seed comparison against the earlier 3-seed run (the 250-case subset is
+identical; the 10-seed logs show the same 63/63/62/62 workflow counts and no
+per-seed resampling):
+
+| seed | Native Macro 3s / 10s | Native Raw NLL 3s / 10s | QW-Lite Macro 3s / 10s | QW-Lite Raw NLL 3s / 10s |
+|---:|---:|---:|---:|---:|
+| 17 | 0.7538 / 0.7752 | 0.8787 / 0.8742 | 0.7813 / 0.7610 | 0.8767 / 0.8766 |
+| 29 | 0.7498 / 0.7432 | 0.8850 / 0.9063 | 0.7902 / 0.7557 | 0.8743 / 0.8880 |
+| 43 | 0.7543 / 0.7565 | 0.8711 / 0.8706 | 0.7677 / 0.7484 | 0.8695 / 0.8785 |
+
+The 3-seed QW-Lite mean 0.7797 becomes 0.7550 on the same three seeds in the
+10-seed protocol, while the 10-seed QW-Lite all-seed mean is 0.7226. The
+10-seed Native Raw NLL mean 0.9058 is driven by the additional harder seeds
+(the same-seed 17/29/43 mean is 0.8837 vs 0.8783), so that headline jump is not
+a configuration signal.
+
+**Provisional Fork verdict update:** 25% 10-seed triggers **Fork B**. The low-data
 "QW-Lite positive" is not confirmed; it is not merely that a classical topology
 control catches up, but that QW-Lite is below both Native and 1-param
 Classical-Diff on Macro and NLL. The 10% and matched runs remain active for
 completeness; they should not be used to resurrect a positive claim without a
 new, pre-specified analysis.
+
+**Reproducibility caveat (19:40):** the same-seed 17/29/43 values are not
+identical to the 3-seed run even though the 250-case subset is identical (same
+selection code/seed; both logs show 63/63/62/62). Native is the first arm in
+both runs, yet its seed-17 epoch-1 loss differs (0.90625 vs 0.90311); this is
+consistent with run-to-run non-determinism (dropout/GPU) rather than a training
+config change. The QW-Lite arm is fourth in both runs but preceded by different
+arms, so its global RNG/dropout state is different: the 3-seed QW-Lite and
+10-seed QW-Lite are not the same random draw. No training-config bug was found
+(same subset, base model, loss, epochs; no Native parameter name matches the
+new `eps`/`topo_scale` special groups). A two-run Native-seed-17 reproducibility
+check is recommended before finalizing; the 10% and matched runs are still
+active.
 
 ## Caveats
 

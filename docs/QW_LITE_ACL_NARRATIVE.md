@@ -12,6 +12,7 @@ This document is a paper-planning artifact, not a final results report.
 > a new pre-specified analysis is run.
 > The mixer is active across all 10 seeds (`t_param` 0.150-0.211,
 > `alpha_topo` 1.085-1.151), so the negative is not a dead-parameter artifact.
+> The Fork B pivot is provisional pending a same-seed reproducibility check.
 
 ## 0. One-sentence thesis
 
