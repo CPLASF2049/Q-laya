@@ -253,27 +253,36 @@ def _hook(module, args, kwargs):
 
 def build_model(base_model, kind, seed, device):
     model, tok, cfg = load_checkpoint(str(base_model))
-    if kind in ("qw_v21_noz", "classical_match_3078", "classical_match_4103"):
+    if kind in ("qw_v21_noz", "classical_match_3078", "classical_match_4103",
+                "classical_diff_highsnr"):
         old = model.scorer
         d_model = int(model.encoder.config.hidden_size)
         if kind == "qw_v21_noz":
             head = QWv21XYDetuningHead(
                 d_model=d_model, init_t=0.08, t_max=0.20, use_detuning=False)
-        elif kind == "classical_match_3078":
+        elif kind in ("classical_match_3078", "classical_diff_highsnr"):
             head = ClassicalMatchHead(d_model=d_model, single_linear=True)
         else:
             head = ClassicalMatchHead(d_model=d_model, single_linear=False)
         model.scorer = HeadScorer(old, head)
         model.register_forward_pre_hook(_hook, with_kwargs=True)
-    elif kind in ("qw_v2_nophase", "qw_v2_full", "qw_v2_highsnr"):
+    elif kind in ("qw_v2_nophase", "qw_v2_full", "qw_v2_highsnr",
+                  "qw_v2_highsnr_nophase", "qw_v2_highsnr_scoreonly"):
         old = model.scorer
-        highsnr = kind == "qw_v2_highsnr"
+        highsnr = kind in ("qw_v2_highsnr", "qw_v2_highsnr_nophase")
+        if kind == "qw_v2_highsnr_scoreonly":
+            highsnr = True
+            t_max = [0.0, 0.08, 0.0]
+            t_min = [0.0, 0.02, 0.0]
+        else:
+            t_max = ([0.05, 0.08, 0.08] if highsnr else 0.15)
+            t_min = (0.02 if highsnr else 0.0)
         model.scorer = QWv2Scorer(
             old, d_model=int(model.encoder.config.hidden_size),
-            use_phase=(kind in ("qw_v2_full", "qw_v2_highsnr")), use_sem_graph=True,
+            use_phase=(kind in ("qw_v2_full", "qw_v2_highsnr",
+                                "qw_v2_highsnr_scoreonly")), use_sem_graph=True,
             init_t=0.04,
-            t_max=([0.05, 0.08, 0.08] if highsnr else 0.15),
-            t_min=(0.02 if highsnr else 0.0))
+            t_max=t_max, t_min=t_min)
         model.register_forward_pre_hook(_hook, with_kwargs=True)
     elif kind != "native":
         old = model.scorer
@@ -494,7 +503,7 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
         if hasattr(model, "head_checkpointing"):
             model.head_checkpointing = True
     # optimizer groups
-    if loss_mode in ("qw_v2", "qw_v21", "qw_v2_highsnr"):
+    if loss_mode in ("qw_v2", "qw_v21", "qw_v2_highsnr", "classical_highsnr"):
         head = model.scorer.head
         head_ids = {id(p) for p in head.parameters()}
         enc, other = [], []
@@ -586,7 +595,7 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
             warmup = 0.0 if epoch < 1 else 1.0
         else:
             warmup = 0.0 if epoch < 2 else min(1.0, (epoch - 1) / 2.0)
-        if loss_mode in ("qw_v2", "qw_v21", "qw_v2_highsnr"):
+        if loss_mode in ("qw_v2", "qw_v21", "qw_v2_highsnr", "classical_highsnr"):
             model.scorer.set_warmup_scale(warmup)
             if loss_mode in ("qw_v2", "qw_v2_highsnr") and epoch in (0, 2, 5):
                 _trace(f"Epoch {epoch}", epoch, warmup)
@@ -609,12 +618,12 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
             mask = batch["marker_mask"].to(device)
             target = batch["target"].to(device)
             qtype = batch["qtype"].to(device)
-            rng_cpu = torch.get_rng_state() if (loss_mode in ("qw_v2", "qw_v21", "qw_v2_highsnr") and warmup > 0.0) else None
-            rng_cuda = (torch.cuda.get_rng_state() if (loss_mode in ("qw_v2", "qw_v21", "qw_v2_highsnr") and warmup > 0.0
+            rng_cpu = torch.get_rng_state() if (loss_mode in ("qw_v2", "qw_v21", "qw_v2_highsnr", "classical_highsnr") and warmup > 0.0) else None
+            rng_cuda = (torch.cuda.get_rng_state() if (loss_mode in ("qw_v2", "qw_v21", "qw_v2_highsnr", "classical_highsnr") and warmup > 0.0
                                                         and torch.cuda.is_available()) else None)
             loss = rlcd_loss(logits, target, mask, qtype, sigma, 4, 0.75, 1.0)
             jp = getattr(model.scorer, "last_joint_probs", None)
-            if loss_mode in ("qw_v2", "qw_v21", "qw_v2_highsnr"):
+            if loss_mode in ("qw_v2", "qw_v21", "qw_v2_highsnr", "classical_highsnr"):
                 nat_logp = getattr(model.scorer, "last_native_log_probs", None)
                 # During warmup the QW head is inactive; use the single native
                 # RLCD. During the active phase use common random numbers for
@@ -629,7 +638,7 @@ def train_one(model, tok, items, cases, seed, epochs, device, max_len, head_max_
                     loss_nat = rlcd_loss(nat_logp, target, mask, qtype, sigma, 4, 0.75, 1.0)
                     if loss_mode == "qw_v2":
                         mu = 0.5
-                    elif loss_mode == "qw_v2_highsnr":
+                    elif loss_mode in ("qw_v2_highsnr", "classical_highsnr"):
                         mu = 0.10
                     else:
                         mu = anchor_mu

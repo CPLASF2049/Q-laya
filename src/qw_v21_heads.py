@@ -223,7 +223,23 @@ class ClassicalMatchHead(nn.Module):
 
         eps_vec = self.eps_param.clamp(0.0, self.eps_max) * float(warmup_scale)
         eps_eff = eps_vec[qtype_ids].view(B, M, 1, 1)
-        T = torch.linalg.matrix_exp(eps_eff * G)
+        # exp(eps_eff * G) on the classical control.  torch.linalg.matrix_exp
+        # backward deadlocks in cuBLAS with the full-model AMP+checkpoint graph
+        # on the 2080Ti path.  eps_eff <= 0.3 and G is a 5x5 generator, so a
+        # 16-term Taylor series is indistinguishable from matrix_exp while
+        # using only ordinary batched matmuls (and their backward).
+        X = eps_eff * G
+        I = torch.eye(K, device=device, dtype=X.dtype).expand_as(X)
+        T = I.clone()
+        term = I.clone()
+        for n in range(1, 17):
+            term = torch.matmul(term, X) / float(n)
+            T = T + term
+        # p_diff must be fp32 before clamp/log: with AMP it can be fp16, where
+        # clamp_min(1e-8) underflows to 0 and log(0) -> -inf; the masked branch
+        # of torch.where then yields 0*inf = NaN in backward.
+        T = T.float()
+        p0 = p0.float()
         p_diff = torch.matmul(T, p0.unsqueeze(-1)).squeeze(-1).clamp_min(1e-8)
         p_diff = torch.where(mask, p_diff, torch.zeros_like(p_diff))
         p_diff = p_diff / p_diff.sum(dim=-1, keepdim=True).clamp_min(1e-12)

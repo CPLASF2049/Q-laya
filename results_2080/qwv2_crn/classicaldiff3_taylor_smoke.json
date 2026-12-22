@@ -1,0 +1,37 @@
+[
+  {
+    "seed": 17,
+    "arm": "classical_diff_highsnr",
+    "epoch": 3,
+    "metrics": {
+      "raw_macro": 0.6752942098029582,
+      "raw_acc": 0.652,
+      "raw_nll": 0.9443660002687755,
+      "raw_ece": 0.10691332578098287,
+      "soft_nll": 0.9429435844061789,
+      "soft_brier": 0.12448214582659932,
+      "soft_rps": 0.039511046615327505,
+      "hard_nll": 1.0280837005485557,
+      "hard_ece": 0.053886380427400106,
+      "hard_bias": 0.025040040552616105,
+      "case_exact": 0.23000000417232513,
+      "case_aurc": 0.6886668779845952,
+      "case_aurc_expected": 0.6886668779845952,
+      "case_conf_nunique": 100,
+      "case_conf_tie_frac": 0.0,
+      "choice_acc": 0.6933333333333334,
+      "score_qwk": 0.632549296075541,
+      "noul_acc": 0.7
+    },
+    "stats": {
+      "eps_eff": [
+        0.04136,
+        0.03869,
+        0.03649
+      ],
+      "res_scale": 0.09628,
+      "gate_bias": -0.00374,
+      "single_linear": true
+    }
+  }
+]

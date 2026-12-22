@@ -1,6 +1,6 @@
 # QW-v2：面向低资源 Laya 的相位定向干涉与防坍缩量子游走实验方案
 
-> 版本：1.1（2026-12-22 修订：回到 QW-v2；QW-v2.1-NoZ 路线停止）
+> 版本：1.2（2026-12-22 后验归因：HighSNR-NoPhase / Score-Only / Classical-Diff；手性相位 No-Go）
 >
 > 日期：2026-12-22
 >
@@ -8,11 +8,11 @@
 >
 > 核心原则：**所有实验臂均在严格确定性底座（`--deterministic` + 每 arm 独立播种 + 固定 `make_epoch_case_order`）下运行；绝不触碰已消费的旧 400-case test。**
 
-> **当前执行入口：`scripts/qwv2_crn_pilot.py`（9 runs：6 个原版 QW-v2 CRN 复核 + 3 个 QW-v2-HighSNR）。**
+> **当前执行入口：`scripts/qwv2_crn_pilot.py`（原 9 runs：6 个原版 QW-v2 CRN 复核 + 3 个 QW-v2-HighSNR；后验新增 HighSNR-NoPhase、Score-Only、Classical-Diff，见 §0.7）。**
 >
 > **当前状态：QW-v2.1-NoZ Step 3 已判定 No-Go，不再作为主线；详见 §0。**
 >
-> **2026-12-22 收尾结果：同配置 2080Ti Native 已补跑（seeds 17/29/43，AMP+checkpoint）；QW-v2 / QW-v2-HighSNR 未通过 §0.4，端到端路线判 No-Go，不再扩 10-seed。详见 `results_2080/QW_V2_CRN_2080_REPORT.md`。**
+> **2026-12-22 收尾及后验归因：同配置 2080Ti Native 已补跑；HighSNR 均值 +0.48pp（2/3 seeds）但相位头在 E4–E8 近似为零；HighSNR-NoPhase 均值 0.756395，去掉相位分支后增益消失；Score-Only seed17 0.755760；Classical-Diff 3-seed 均值 0.752201，未复现 HighSNR。手性相位判 No-Go；不扩 10-seed；HighSNR +0.48pp 的活跃成分（score_chiral_slope/优化）仍未定，下一步另议。详见 §0.7 与 `results_2080/QW_V2_CRN_2080_REPORT.md`。**
 
 ---
 
@@ -133,9 +133,104 @@ QW-v2 NoPhase / Full / HighSNR 的 3-seed 均值为
 
 HighSNR 只赢 seed29 和 seed43（`+1.07pp / +0.77pp`），健康种子 seed17 仍为
 `-0.41pp`；`std(phi)=0.0018-0.0056 < 0.02`；E8 均值 `+0.48pp` 也低于 §3.3 的
-`+0.6pp` 门槛。§0.4 的条件 1 与 5 失败。结论：**QW-v2 端到端（含 HighSNR）
-判 No-Go，不扩 10-seed，不回 4090 调参，路线封档。** 详见
+`+0.6pp` 门槛。§0.4 的条件 1 与 5 失败。手性相位结论为 **No-Go**；不扩 10-seed，不回 4090 调参。
+2026-12-22 后验归因（HighSNR-NoPhase / Score-Only / Classical-Diff）见 §0.7：
+HighSNR +0.48pp 是相位分支依赖的，Classical-Diff 未复现；25% 线是否封档另议。详见
 `results_2080/QW_V2_CRN_2080_REPORT.md`。
+
+### 0.7 后验归因：HighSNR-NoPhase、Score-Only、Classical-Diff（2026-12-22）
+
+三组后验都沿用同配置 2080Ti fp16-AMP/checkpoint、同一 25% split、CRN、2-epoch
+warmup，在 GPU1 顺序运行；GPU0/2 当时被其他用户占用，未做三卡并行。
+
+**HighSNR-NoPhase（3 seeds，去掉相位分支）**
+
+配置：HighSNR 设 `use_phase=False`，保留 `mu=0.10`、HighSNR t 范围
+（`t_max=[0.05,0.08,0.08]`、`t_min=0.02`）和 HighSNR 优化器分组；`use_phase=False`
+同时去掉 `phase_head` 与 `score_chiral_slope`，保留 `z_norm`。
+
+| Seed | Macro | Raw NLL | choice_acc | score_qwk | noul_acc |
+|---:|---:|---:|---:|---:|---:|
+| 17 | 0.748850 | 0.890267 | 0.7533 | 0.7466 | 0.7467 |
+| 29 | 0.769625 | 0.892022 | 0.7600 | 0.7689 | 0.7800 |
+| 43 | 0.750710 | 0.891400 | 0.7600 | 0.7521 | 0.7400 |
+| mean | **0.756395** | **0.891230** | 0.7578 | 0.7559 | 0.7556 |
+
+- 对 HighSNR −0.554pp，对 Native −0.076pp，对 NoPhase +0.175pp；HighSNR 对 NoPhase
+  的 +0.729pp 在去掉相位分支后只剩 +0.175pp。去掉相位分支后 HighSNR 均值增益消失，
+  所以 +0.48pp 是相位分支依赖的，不是低 anchor/t 范围的单独效应。
+- 该消融不能单独区分 `phase_head` 与 `score_chiral_slope`；两者都被移除。E4–E8 的
+  相位诊断（见下）表明活跃的是 `score_chiral_slope`，不是 1,025 参数的
+  `phase_head`。
+
+**相位头诊断**
+
+- HighSNR E4–E8 的 `std(phi)` 约 0.0015–0.0063；`std(phi)/score_chiral_slope` 在
+  3 seeds × 3 epochs 的 9 个点为 0.5627–0.5628，几乎恒定。
+- `score_chiral_slope` 在 E4/E6/E8 为 0.0027–0.0111，E5 seed29 最高 0.01256；它确实
+  在参与。`std(phi)` 几乎完全由 score 斜坡解释，`phase_head` 贡献可忽略。
+- 代码检查：`phase_head` 初始化（std=0.01）和 HighSNR 优化器参数组均存在，无遗漏；
+  其坍缩是优化/AMP 轨迹结果。E2/E3 的 `std(phi)` 当时未记录（`dev_items=None`），
+  严格说不能排除早期短暂活跃；E4 已回到 0.0063 以下（最高 0.00626）。
+- 结论：没有证据支持物理手性相位；旧“相位头和 slope 都很小、都没参与”的判断错误。
+
+**Score-Only（仅 seed17）**
+
+- 配置：保留相位头，`t_choice=t_noul=0`，score 用 HighSNR t 范围，`mu=0.10`。
+- E8：Macro 0.755760，NLL 0.886822，choice 0.7667，qwk 0.7339，noul 0.7667。
+  低于 Native seed17 0.762202；修好了 choice，但 qwk 掉得更多。seed29/43 未跑，
+  不能作 3-seed 结论。
+
+**Classical-Diff（3 seeds，3,078 参数 matched classical head）**
+
+- 配置：`ClassicalMatchHead(single_linear=True)`，3,078 参数，gated residual +
+  经典 1D 扩散，`mu=0.10`，2-epoch warmup；与 HighSNR 同 CRN/AMP/checkpoint。
+  这是 3,078 参数 matched 对照，不是 §3.3 原计划的 1,025 参数残差对照。
+- 实现说明：`torch.linalg.matrix_exp` 的反向在完整 AMP+checkpoint 图里卡在
+  cuBLAS；改为 16 阶 Taylor 级数（12 阶对 `matrix_exp` 的最大误差 3.6e-7）；
+  `p_diff` 先转 fp32 再 clamp/log，避免 fp16 clamp/log 的 NaN 梯度。QW arms 未改。
+
+| Seed | Macro | Raw NLL | choice_acc | score_qwk | noul_acc |
+|---:|---:|---:|---:|---:|---:|
+| 17 | 0.761658 | 0.887035 | 0.7667 | 0.7516 | 0.7667 |
+| 29 | 0.750223 | 0.888120 | 0.7467 | 0.7440 | 0.7600 |
+| 43 | 0.744721 | 0.883180 | 0.7467 | 0.7475 | 0.7400 |
+| mean | **0.752201** | **0.886112** | 0.7533 | 0.7477 | 0.7556 |
+
+- 对 Native：Macro −0.496pp；choice/noul 都比 Native 低；qwk 仅 +0.07pp
+  （0.747714 vs 0.747027）；NLL 略好（0.886112 vs 0.888805）。
+- 对 HighSNR：Macro −0.973pp，qwk −1.365pp。seed17 0.761658 达标/略高于 HighSNR
+  seed17；seed29 0.750223、seed43 0.744721 明显低于 Native。Classical-Diff
+  未复现 HighSNR 的 3-seed 均值。
+- “随便挂 3,078 个参数 + AMP + mu=0.10 就能复现 HighSNR”不成立；但 classical head
+  没有 phase/score-slope/语义图通道，也不能据此证明量子优势。它说明 HighSNR 的均值
+  不是这个 matched classical baseline 的通用参数/优化噪声。
+
+**合并 E8 均值（3 seeds；Score-Only 仅 seed17）**
+
+| Arm | Macro | Raw NLL | choice_acc | score_qwk | noul_acc | dMacro vs Native |
+|---|---:|---:|---:|---:|---:|---:|
+| Native | 0.757157 | 0.888805 | 0.762222 | 0.747027 | 0.762222 | - |
+| NoPhase | 0.754643 | 0.887346 | 0.757778 | 0.755039 | 0.751111 | -0.25pp |
+| Full | 0.748066 | 0.887395 | 0.753333 | 0.739755 | 0.751111 | -0.91pp |
+| HighSNR | **0.761936** | 0.886850 | 0.760000 | **0.761362** | 0.764444 | **+0.48pp** |
+| HighSNR-NoPhase | 0.756395 | 0.891230 | 0.757778 | 0.755852 | 0.755556 | -0.08pp |
+| Classical-Diff | 0.752201 | **0.886112** | 0.753333 | 0.747714 | 0.755556 | -0.50pp |
+| Score-Only (seed17 only) | 0.755760 | 0.886822 | 0.766667 | 0.733948 | 0.766667 | -0.64pp* |
+
+*Score-Only 对 Native seed17 的单 seed 差，不是 3-seed 均值。
+
+**结论**
+
+- 手性相位：No-Go。相位头近似为零；HighSNR 的 +0.48pp 是相位分支依赖的，活跃成分
+  最可能是 `score_chiral_slope`/优化轨迹。
+- HighSNR +0.48pp（2/3 seeds）仍是唯一高于 Native 的 3-seed 臂，但低于 +0.6pp
+  预注册门槛，seed17 仍低于 Native，且相位头不工作。
+- 用户设定的 Classical-Diff 封档条件（均值 0.757–0.762 或追平/超过 HighSNR）未满足；
+  25% 线不按该条件封档。
+- 不扩 10-seed。下一步三选一：(a) pure fp32 HighSNR 复现，区分 AMP；(b) 补
+  Score-Only seed29/43；(c) 转三个新栖息地（冻结编码器 fp32 DT+QW、20% 标注噪声、
+  纯序数基准）。开始前需拍板。
 
 ---
 

@@ -76,7 +76,10 @@ def main():
     arms = tuple(x for x in args.arms.split(",") if x.strip())
     eval_epochs = tuple(int(x) for x in args.eval_epochs.split(",") if x.strip())
     loss_modes = {"qw_v2_nophase": "qw_v2", "qw_v2_full": "qw_v2",
-                  "qw_v2_highsnr": "qw_v2_highsnr", "native": "joint"}
+                  "qw_v2_highsnr": "qw_v2_highsnr", "native": "joint",
+                  "qw_v2_highsnr_nophase": "qw_v2_highsnr",
+                  "qw_v2_highsnr_scoreonly": "qw_v2_highsnr",
+                  "classical_diff_highsnr": "classical_highsnr"}
     results = []
     print("selected", len(selected_rows), "dev", len(dev_rows), "calib", len(calib_rows),
           "amp", args.amp, "grad_checkpoint", args.grad_checkpoint, flush=True)
@@ -102,7 +105,7 @@ def main():
                 T_hard = fit_temperature_matched(calib_m, targets_cal, mask_cal, qt_cal, mode="hard")
                 m = summarize_arm(dev_recs, calib_recs, dev_joints, T_soft, T_hard)
                 head = getattr(model.scorer, "head", None)
-                if head is not None:
+                if head is not None and hasattr(head, "effective_t"):
                     with torch.no_grad():
                         t_eff = head.effective_t(1.0).detach().cpu().tolist()
                         beta = (0.9 * torch.tanh(head.beta_sem_raw)).detach().cpu().item() \
@@ -113,6 +116,8 @@ def main():
                                    args.head_max_len, batch_cases=args.eval_batch_cases)
                     stats = {"t_eff": t_eff, "std_phi": sp, "beta_sem": beta,
                              "score_chiral_slope": slope}
+                elif head is not None:
+                    stats = dict(getattr(head, "_last_stats", {}) or {})
                 else:
                     stats = {}
                 results.append({"seed": seed, "arm": arm, "epoch": epoch,

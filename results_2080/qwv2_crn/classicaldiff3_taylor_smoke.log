@@ -1,0 +1,15 @@
+selected 250 dev 100 calib 100 amp True grad_checkpoint True
+/mnt/data/lisiyuan/QML-laya/scripts/step_b1_case.py:557: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler() if (amp and device.type == "cuda") else None
+/mnt/data/lisiyuan/QML-laya/.venv/lib/python3.12/site-packages/torch/optim/lr_scheduler.py:224: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  warnings.warn(
+EPOCH 1/3 loss=0.95233 time=133.76s peak_vram=8.88GB
+EPOCH 2/3 loss=0.75696 time=154.34s peak_vram=8.88GB
+EPOCH 3/3 loss=0.84819 time=158.12s peak_vram=8.88GB
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:96: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:99: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+QW_V2_EVAL {"seed": 17, "arm": "classical_diff_highsnr", "epoch": 3, "raw_macro": 0.6752942098029582, "raw_nll": 0.9443660002687755, "choice_acc": 0.6933333333333334, "score_qwk": 0.632549296075541, "noul_acc": 0.7, "hard_ece": 0.053886380427400106, "case_exact": 0.23000000417232513, "case_aurc": 0.6886668779845952, "stats": {"eps_eff": [0.04136, 0.03869, 0.03649], "res_scale": 0.09628, "gate_bias": -0.00374, "single_linear": true}}
+SEED_ARM_DONE 17 classical_diff_highsnr
+QW_V2_DONE
