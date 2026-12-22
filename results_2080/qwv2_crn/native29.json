@@ -1,0 +1,80 @@
+[
+  {
+    "seed": 29,
+    "arm": "native",
+    "epoch": 4,
+    "metrics": {
+      "raw_macro": 0.7301025525862714,
+      "raw_acc": 0.684,
+      "raw_nll": 0.9174555757915366,
+      "raw_ece": 0.06895480074114138,
+      "soft_nll": 0.9123069301988591,
+      "soft_brier": 0.10319710846550287,
+      "soft_rps": 0.03368391994131169,
+      "hard_nll": 1.0502641762409477,
+      "hard_ece": 0.07320499386623174,
+      "hard_bias": 0.06607865720987316,
+      "case_exact": 0.2199999988079071,
+      "case_aurc": 0.5977386171654825,
+      "case_aurc_expected": 0.5977386171654825,
+      "case_conf_nunique": 100,
+      "case_conf_tie_frac": 0.0,
+      "choice_acc": 0.7466666666666667,
+      "score_qwk": 0.7103076577588143,
+      "noul_acc": 0.7333333333333333
+    },
+    "stats": {}
+  },
+  {
+    "seed": 29,
+    "arm": "native",
+    "epoch": 6,
+    "metrics": {
+      "raw_macro": 0.7667742120101425,
+      "raw_acc": 0.72,
+      "raw_nll": 0.9082593206821049,
+      "raw_ece": 0.09627197057745239,
+      "soft_nll": 0.901178781269297,
+      "soft_brier": 0.09644235147835349,
+      "soft_rps": 0.030682623367325048,
+      "hard_nll": 1.1040914768043135,
+      "hard_ece": 0.036484024603443785,
+      "hard_bias": 0.03198818552494054,
+      "case_exact": 0.2800000011920929,
+      "case_aurc": 0.5551672447098374,
+      "case_aurc_expected": 0.5551672447098374,
+      "case_conf_nunique": 100,
+      "case_conf_tie_frac": 0.0,
+      "choice_acc": 0.78,
+      "score_qwk": 0.7536559693637606,
+      "noul_acc": 0.7666666666666667
+    },
+    "stats": {}
+  },
+  {
+    "seed": 29,
+    "arm": "native",
+    "epoch": 8,
+    "metrics": {
+      "raw_macro": 0.7569826304251177,
+      "raw_acc": 0.716,
+      "raw_nll": 0.8937980834169394,
+      "raw_ece": 0.08787641147099244,
+      "soft_nll": 0.890429543321752,
+      "soft_brier": 0.091521552626756,
+      "soft_rps": 0.028592589356107513,
+      "hard_nll": 1.1088115682477582,
+      "hard_ece": 0.0514902261761415,
+      "hard_bias": 0.04996618080139159,
+      "case_exact": 0.27000001072883606,
+      "case_aurc": 0.5517877681280465,
+      "case_aurc_expected": 0.5517877681280468,
+      "case_conf_nunique": 100,
+      "case_conf_tie_frac": 0.0,
+      "choice_acc": 0.7666666666666667,
+      "score_qwk": 0.730947891275353,
+      "noul_acc": 0.7733333333333333
+    },
+    "stats": {}
+  }
+]

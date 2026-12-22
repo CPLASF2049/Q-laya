@@ -1,0 +1,80 @@
+[
+  {
+    "seed": 17,
+    "arm": "native",
+    "epoch": 4,
+    "metrics": {
+      "raw_macro": 0.7485457698501178,
+      "raw_acc": 0.71,
+      "raw_nll": 0.9196273051438056,
+      "raw_ece": 0.10890331655049833,
+      "soft_nll": 0.9166014244120287,
+      "soft_brier": 0.10624785901360088,
+      "soft_rps": 0.032758942237098465,
+      "hard_nll": 1.0650232430762652,
+      "hard_ece": 0.04912928263503053,
+      "hard_bias": 0.004379886388778731,
+      "case_exact": 0.23999999463558197,
+      "case_aurc": 0.6237304629171195,
+      "case_aurc_expected": 0.6237304629171195,
+      "case_conf_nunique": 100,
+      "case_conf_tie_frac": 0.0,
+      "choice_acc": 0.8,
+      "score_qwk": 0.7189706428836864,
+      "noul_acc": 0.7266666666666667
+    },
+    "stats": {}
+  },
+  {
+    "seed": 17,
+    "arm": "native",
+    "epoch": 6,
+    "metrics": {
+      "raw_macro": 0.7618950117895208,
+      "raw_acc": 0.714,
+      "raw_nll": 0.8902688725738829,
+      "raw_ece": 0.09035121312665562,
+      "soft_nll": 0.8893754753484948,
+      "soft_brier": 0.08906783511786719,
+      "soft_rps": 0.028038223439833546,
+      "hard_nll": 1.0673274250124074,
+      "hard_ece": 0.07486122654362451,
+      "hard_bias": 0.04810050708055502,
+      "case_exact": 0.28999999165534973,
+      "case_aurc": 0.5307601944432553,
+      "case_aurc_expected": 0.5307601944432554,
+      "case_conf_nunique": 100,
+      "case_conf_tie_frac": 0.0,
+      "choice_acc": 0.7666666666666667,
+      "score_qwk": 0.7590183687018959,
+      "noul_acc": 0.76
+    },
+    "stats": {}
+  },
+  {
+    "seed": 17,
+    "arm": "native",
+    "epoch": 8,
+    "metrics": {
+      "raw_macro": 0.7622019721997676,
+      "raw_acc": 0.714,
+      "raw_nll": 0.8843528587327278,
+      "raw_ece": 0.08805274877022014,
+      "soft_nll": 0.881556691242983,
+      "soft_brier": 0.08505664670932062,
+      "soft_rps": 0.026472315320428836,
+      "hard_nll": 1.0834001188572853,
+      "hard_ece": 0.07044786740173097,
+      "hard_bias": 0.05358715373277667,
+      "case_exact": 0.28999999165534973,
+      "case_aurc": 0.5409690225977791,
+      "case_aurc_expected": 0.5409690225977792,
+      "case_conf_nunique": 100,
+      "case_conf_tie_frac": 0.0,
+      "choice_acc": 0.76,
+      "score_qwk": 0.7599392499326361,
+      "noul_acc": 0.7666666666666667
+    },
+    "stats": {}
+  }
+]

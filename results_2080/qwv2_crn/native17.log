@@ -1,0 +1,30 @@
+selected 250 dev 100 calib 100 amp True grad_checkpoint True
+/mnt/data/lisiyuan/QML-laya/.venv/lib/python3.12/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+/mnt/data/lisiyuan/QML-laya/.venv/lib/python3.12/site-packages/torch/cuda/__init__.py:716: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+/mnt/data/lisiyuan/QML-laya/scripts/step_b1_case.py:548: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler() if (amp and device.type == "cuda") else None
+/mnt/data/lisiyuan/QML-laya/.venv/lib/python3.12/site-packages/torch/optim/lr_scheduler.py:224: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  warnings.warn(
+EPOCH 1/8 loss=0.94709 time=89.45s peak_vram=8.88GB
+EPOCH 2/8 loss=0.70546 time=88.25s peak_vram=8.88GB
+EPOCH 3/8 loss=0.70551 time=89.67s peak_vram=8.88GB
+EPOCH 4/8 loss=0.67767 time=90.28s peak_vram=8.88GB
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:93: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:96: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+QW_V2_EVAL {"seed": 17, "arm": "native", "epoch": 4, "raw_macro": 0.7485457698501178, "raw_nll": 0.9196273051438056, "choice_acc": 0.8, "score_qwk": 0.7189706428836864, "noul_acc": 0.7266666666666667, "hard_ece": 0.04912928263503053, "case_exact": 0.23999999463558197, "case_aurc": 0.6237304629171195, "stats": {}}
+EPOCH 5/8 loss=0.66845 time=89.98s peak_vram=8.88GB
+EPOCH 6/8 loss=0.65293 time=90.89s peak_vram=8.88GB
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:96: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+QW_V2_EVAL {"seed": 17, "arm": "native", "epoch": 6, "raw_macro": 0.7618950117895208, "raw_nll": 0.8902688725738829, "choice_acc": 0.7666666666666667, "score_qwk": 0.7590183687018959, "noul_acc": 0.76, "hard_ece": 0.07486122654362451, "case_exact": 0.28999999165534973, "case_aurc": 0.5307601944432553, "stats": {}}
+EPOCH 7/8 loss=0.67597 time=90.53s peak_vram=8.88GB
+EPOCH 8/8 loss=0.71782 time=90.82s peak_vram=8.88GB
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:96: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+QW_V2_EVAL {"seed": 17, "arm": "native", "epoch": 8, "raw_macro": 0.7622019721997676, "raw_nll": 0.8843528587327278, "choice_acc": 0.76, "score_qwk": 0.7599392499326361, "noul_acc": 0.7666666666666667, "hard_ece": 0.07044786740173097, "case_exact": 0.28999999165534973, "case_aurc": 0.5409690225977791, "stats": {}}
+SEED_ARM_DONE 17 native
+QW_V2_DONE

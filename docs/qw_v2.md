@@ -11,6 +11,8 @@
 > **当前执行入口：`scripts/qwv2_crn_pilot.py`（9 runs：6 个原版 QW-v2 CRN 复核 + 3 个 QW-v2-HighSNR）。**
 >
 > **当前状态：QW-v2.1-NoZ Step 3 已判定 No-Go，不再作为主线；详见 §0。**
+>
+> **2026-12-22 收尾结果：同配置 2080Ti Native 已补跑（seeds 17/29/43，AMP+checkpoint）；QW-v2 / QW-v2-HighSNR 未通过 §0.4，端到端路线判 No-Go，不再扩 10-seed。详见 `results_2080/QW_V2_CRN_2080_REPORT.md`。**
 
 ---
 
@@ -64,7 +66,7 @@ $$
 
 ### 0.3 当前 9-run 计划（合并执行，约 25 分钟）
 
-Native 的三条 CRN 基线已锁定为 `0.785925 / 0.666063 / 0.778512`，无需重跑。
+Native 的三条 4090 fp32 CRN 基线已锁定为 `0.785925 / 0.666063 / 0.778512`，当时判断无需重跑。2026-12-22 发现该基线与 2080Ti fp16-AMP 的 QW-v2 跨精度，已补跑 3 个同配置 2080Ti Native（§0.6），最终判定改用同配置对照。
 只需补跑 **6 + 3 = 9 个 run**，seeds 固定 `17, 29, 43`，8 epochs，25% 250-case
 分层 split，严格 `--deterministic`，CRN 共享噪声，评估 Epoch 4 / 6 / 8。
 
@@ -119,6 +121,21 @@ QW-v2 验证，或按原计划封档；不要用增加 seed 数来掩盖健康�
 
 > 重要：Step 1 使用 **mu=0.5** 的原版 QW-v2；Step 2 使用 **mu=0.10** 的 HighSNR。
 > CRN 与 warmup 的随机数协议必须保持当前实现，不要回退到 double-RLCD。
+
+### 0.6 最终补跑结果（2026-12-22）
+
+原 `4090 fp32 Native` 与 `2080Ti fp16-AMP QW-v2` 跨精度，不能直接比较。补跑
+3 个同配置 2080Ti Native（seeds 17/29/43，同样 `--amp --grad-checkpoint`）后，
+E8 Macro 为 `0.762202 / 0.756983 / 0.752287`，3-seed 均值 `0.757157`；
+QW-v2 NoPhase / Full / HighSNR 的 3-seed 均值为
+`0.754643 / 0.748066 / 0.761936`，相对同配置 Native 分别为
+`-0.25pp / -0.91pp / +0.48pp`。
+
+HighSNR 只赢 seed29 和 seed43（`+1.07pp / +0.77pp`），健康种子 seed17 仍为
+`-0.41pp`；`std(phi)=0.0018-0.0056 < 0.02`；E8 均值 `+0.48pp` 也低于 §3.3 的
+`+0.6pp` 门槛。§0.4 的条件 1 与 5 失败。结论：**QW-v2 端到端（含 HighSNR）
+判 No-Go，不扩 10-seed，不回 4090 调参，路线封档。** 详见
+`results_2080/QW_V2_CRN_2080_REPORT.md`。
 
 ---
 

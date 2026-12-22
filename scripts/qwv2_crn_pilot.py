@@ -76,7 +76,7 @@ def main():
     arms = tuple(x for x in args.arms.split(",") if x.strip())
     eval_epochs = tuple(int(x) for x in args.eval_epochs.split(",") if x.strip())
     loss_modes = {"qw_v2_nophase": "qw_v2", "qw_v2_full": "qw_v2",
-                  "qw_v2_highsnr": "qw_v2_highsnr"}
+                  "qw_v2_highsnr": "qw_v2_highsnr", "native": "joint"}
     results = []
     print("selected", len(selected_rows), "dev", len(dev_rows), "calib", len(calib_rows),
           "amp", args.amp, "grad_checkpoint", args.grad_checkpoint, flush=True)
@@ -101,17 +101,20 @@ def main():
                 T_soft = fit_temperature_matched(calib_m, targets_cal, mask_cal, qt_cal, mode="soft")
                 T_hard = fit_temperature_matched(calib_m, targets_cal, mask_cal, qt_cal, mode="hard")
                 m = summarize_arm(dev_recs, calib_recs, dev_joints, T_soft, T_hard)
-                head = model.scorer.head
-                with torch.no_grad():
-                    t_eff = head.effective_t(1.0).detach().cpu().tolist()
-                    beta = (0.9 * torch.tanh(head.beta_sem_raw)).detach().cpu().item() \
-                        if hasattr(head, "beta_sem_raw") else None
-                    slope = float(head.score_chiral_slope.detach().cpu()) \
-                        if hasattr(head, "score_chiral_slope") else None
-                sp = phase_std(model, tok, dev_items, device, args.max_len,
-                               args.head_max_len, batch_cases=args.eval_batch_cases)
-                stats = {"t_eff": t_eff, "std_phi": sp, "beta_sem": beta,
-                         "score_chiral_slope": slope}
+                head = getattr(model.scorer, "head", None)
+                if head is not None:
+                    with torch.no_grad():
+                        t_eff = head.effective_t(1.0).detach().cpu().tolist()
+                        beta = (0.9 * torch.tanh(head.beta_sem_raw)).detach().cpu().item() \
+                            if hasattr(head, "beta_sem_raw") else None
+                        slope = float(head.score_chiral_slope.detach().cpu()) \
+                            if hasattr(head, "score_chiral_slope") else None
+                    sp = phase_std(model, tok, dev_items, device, args.max_len,
+                                   args.head_max_len, batch_cases=args.eval_batch_cases)
+                    stats = {"t_eff": t_eff, "std_phi": sp, "beta_sem": beta,
+                             "score_chiral_slope": slope}
+                else:
+                    stats = {}
                 results.append({"seed": seed, "arm": arm, "epoch": epoch,
                                 "metrics": m, "stats": stats})
                 print("QW_V2_EVAL", json.dumps({

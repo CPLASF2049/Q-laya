@@ -1,0 +1,80 @@
+[
+  {
+    "seed": 43,
+    "arm": "native",
+    "epoch": 4,
+    "metrics": {
+      "raw_macro": 0.7714534408225259,
+      "raw_acc": 0.724,
+      "raw_nll": 0.8800382490615882,
+      "raw_ece": 0.12712118190604868,
+      "soft_nll": 0.8801282425887353,
+      "soft_brier": 0.08522771920751078,
+      "soft_rps": 0.026967653227748176,
+      "hard_nll": 1.002616428127205,
+      "hard_ece": 0.04684355397296157,
+      "hard_bias": 0.012284773230552659,
+      "case_exact": 0.2800000011920929,
+      "case_aurc": 0.5495625904184617,
+      "case_aurc_expected": 0.5495625904184617,
+      "case_conf_nunique": 100,
+      "case_conf_tie_frac": 0.0,
+      "choice_acc": 0.7933333333333333,
+      "score_qwk": 0.7743603224675779,
+      "noul_acc": 0.7466666666666667
+    },
+    "stats": {}
+  },
+  {
+    "seed": 43,
+    "arm": "native",
+    "epoch": 6,
+    "metrics": {
+      "raw_macro": 0.766775765872275,
+      "raw_acc": 0.734,
+      "raw_nll": 0.9015091304380278,
+      "raw_ece": 0.09469437067308649,
+      "soft_nll": 0.8936682974898177,
+      "soft_brier": 0.0950142927563054,
+      "soft_rps": 0.02938057802556656,
+      "hard_nll": 1.04390216413856,
+      "hard_ece": 0.051921208980213324,
+      "hard_bias": 0.01202575242519377,
+      "case_exact": 0.30000001192092896,
+      "case_aurc": 0.5185202235361323,
+      "case_aurc_expected": 0.518520223536132,
+      "case_conf_nunique": 100,
+      "case_conf_tie_frac": 0.0,
+      "choice_acc": 0.7533333333333333,
+      "score_qwk": 0.7736606309501587,
+      "noul_acc": 0.7733333333333333
+    },
+    "stats": {}
+  },
+  {
+    "seed": 43,
+    "arm": "native",
+    "epoch": 8,
+    "metrics": {
+      "raw_macro": 0.7522871562950401,
+      "raw_acc": 0.716,
+      "raw_nll": 0.8882654622325803,
+      "raw_ece": 0.08597520669236552,
+      "soft_nll": 0.8846373792442657,
+      "soft_brier": 0.08935892331220867,
+      "soft_rps": 0.028599230817314133,
+      "hard_nll": 1.0546376350370874,
+      "hard_ece": 0.06605742098795453,
+      "hard_bias": 0.04144845694303512,
+      "case_exact": 0.25999999046325684,
+      "case_aurc": 0.5635079040400091,
+      "case_aurc_expected": 0.5635079040400091,
+      "case_conf_nunique": 100,
+      "case_conf_tie_frac": 0.0,
+      "choice_acc": 0.76,
+      "score_qwk": 0.7501948022184535,
+      "noul_acc": 0.7466666666666667
+    },
+    "stats": {}
+  }
+]
