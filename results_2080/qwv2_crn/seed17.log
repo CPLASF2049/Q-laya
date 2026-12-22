@@ -1,0 +1,82 @@
+selected 250 dev 100 calib 100 amp True grad_checkpoint True
+/mnt/data/lisiyuan/QML-laya/scripts/step_b1_case.py:548: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler() if (amp and device.type == "cuda") else None
+TRACE {"label": "Epoch 0", "seed": 17, "epoch": 0, "warmup_scale": 0.0, "t_eff": [0.0, 0.0, 0.0], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": null, "score_chiral_slope_tanh": null, "val_nll": null, "std_phi": null}
+/mnt/data/lisiyuan/QML-laya/.venv/lib/python3.12/site-packages/torch/optim/lr_scheduler.py:224: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  warnings.warn(
+EPOCH 1/8 loss=0.94709 time=90.52s peak_vram=8.88GB
+EPOCH 2/8 loss=0.70546 time=88.66s peak_vram=8.88GB
+TRACE {"label": "Epoch 2", "seed": 17, "epoch": 2, "warmup_scale": 0.5, "t_eff": [0.019999999552965164, 0.019999999552965164, 0.019999999552965164], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": null, "score_chiral_slope_tanh": null, "val_nll": null, "std_phi": null}
+EPOCH 3/8 loss=0.70651 time=91.61s peak_vram=8.88GB
+EPOCH 4/8 loss=0.67652 time=91.23s peak_vram=8.88GB
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:93: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  targets_cal = torch.tensor([
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:96: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+QW_V2_EVAL {"seed": 17, "arm": "qw_v2_nophase", "epoch": 4, "raw_macro": 0.7539198911650052, "raw_nll": 0.9253034640511357, "choice_acc": 0.7866666666666666, "score_qwk": 0.7150930068283494, "noul_acc": 0.76, "hard_ece": 0.037273857587920775, "case_exact": 0.25, "case_aurc": 0.6056965771622443, "stats": {"t_eff": [0.040093354880809784, 0.04009222984313965, 0.0402204766869545], "std_phi": null, "beta_sem": 0.003077128902077675, "score_chiral_slope": null}}
+EPOCH 5/8 loss=0.66166 time=91.49s peak_vram=8.88GB
+TRACE {"label": "Epoch 5", "seed": 17, "epoch": 5, "warmup_scale": 1.0, "t_eff": [0.04009270668029785, 0.04020635411143303, 0.04024622216820717], "t_eff_unit": [0.04009270668029785, 0.04020635411143303, 0.04024622216820717], "beta_sem": 0.0023016594350337982, "score_chiral_slope": null, "score_chiral_slope_tanh": null, "val_nll": null, "std_phi": null}
+EPOCH 6/8 loss=0.65313 time=91.77s peak_vram=8.88GB
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:96: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+QW_V2_EVAL {"seed": 17, "arm": "qw_v2_nophase", "epoch": 6, "raw_macro": 0.7447014205613588, "raw_nll": 0.8979382184568668, "choice_acc": 0.7466666666666667, "score_qwk": 0.7474375950174097, "noul_acc": 0.74, "hard_ece": 0.06646672281838303, "case_exact": 0.25, "case_aurc": 0.6179156894159806, "stats": {"t_eff": [0.04008868336677551, 0.04023352637887001, 0.04020918533205986], "std_phi": null, "beta_sem": 0.00220141327008605, "score_chiral_slope": null}}
+EPOCH 7/8 loss=0.67979 time=92.10s peak_vram=8.88GB
+EPOCH 8/8 loss=0.71365 time=92.24s peak_vram=8.88GB
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:96: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+QW_V2_EVAL {"seed": 17, "arm": "qw_v2_nophase", "epoch": 8, "raw_macro": 0.7496055402053398, "raw_nll": 0.8873406514769865, "choice_acc": 0.7466666666666667, "score_qwk": 0.7554832872826858, "noul_acc": 0.7466666666666667, "hard_ece": 0.06306127885043072, "case_exact": 0.2800000011920929, "case_aurc": 0.5368026863508776, "stats": {"t_eff": [0.04005273059010506, 0.040263768285512924, 0.040201034396886826], "std_phi": null, "beta_sem": 0.003135428763926029, "score_chiral_slope": null}}
+TRACE {"label": "Epoch 8", "seed": 17, "epoch": 8, "warmup_scale": 1.0, "t_eff": [0.04005273059010506, 0.040263768285512924, 0.040201034396886826], "t_eff_unit": [0.04005273059010506, 0.040263768285512924, 0.040201034396886826], "beta_sem": 0.003135428763926029, "score_chiral_slope": null, "score_chiral_slope_tanh": null, "val_nll": null, "std_phi": null}
+SEED_ARM_DONE 17 qw_v2_nophase
+/mnt/data/lisiyuan/QML-laya/scripts/step_b1_case.py:548: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler() if (amp and device.type == "cuda") else None
+TRACE {"label": "Epoch 0", "seed": 17, "epoch": 0, "warmup_scale": 0.0, "t_eff": [0.0, 0.0, 0.0], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": 0.0, "score_chiral_slope_tanh": 0.0, "val_nll": null, "std_phi": null}
+/mnt/data/lisiyuan/QML-laya/.venv/lib/python3.12/site-packages/torch/optim/lr_scheduler.py:224: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  warnings.warn(
+EPOCH 1/8 loss=0.94709 time=90.74s peak_vram=8.88GB
+EPOCH 2/8 loss=0.70546 time=88.62s peak_vram=8.88GB
+TRACE {"label": "Epoch 2", "seed": 17, "epoch": 2, "warmup_scale": 0.5, "t_eff": [0.019999999552965164, 0.019999999552965164, 0.019999999552965164], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": 0.0, "score_chiral_slope_tanh": 0.0, "val_nll": null, "std_phi": null}
+EPOCH 3/8 loss=0.70578 time=91.09s peak_vram=8.88GB
+EPOCH 4/8 loss=0.67399 time=92.27s peak_vram=8.88GB
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:96: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+QW_V2_EVAL {"seed": 17, "arm": "qw_v2_full", "epoch": 4, "raw_macro": 0.7207429203643981, "raw_nll": 0.9448227592082956, "choice_acc": 0.7533333333333333, "score_qwk": 0.7222287610931946, "noul_acc": 0.6866666666666666, "hard_ece": 0.02174377568204337, "case_exact": 0.23000000417232513, "case_aurc": 0.6153924847647138, "stats": {"t_eff": [0.039710141718387604, 0.04005557298660278, 0.04022325202822685], "std_phi": 0.01975204423069954, "beta_sem": 0.0030399858951568604, "score_chiral_slope": 0.005238150246441364}}
+EPOCH 5/8 loss=0.66851 time=91.72s peak_vram=8.88GB
+TRACE {"label": "Epoch 5", "seed": 17, "epoch": 5, "warmup_scale": 1.0, "t_eff": [0.03970956429839134, 0.04015326872467995, 0.04020483419299126], "t_eff_unit": [0.03970956429839134, 0.04015326872467995, 0.04020483419299126], "beta_sem": 0.0024135869462043047, "score_chiral_slope": 0.004479935858398676, "score_chiral_slope_tanh": 0.004479906056076288, "val_nll": null, "std_phi": null}
+EPOCH 6/8 loss=0.65847 time=92.41s peak_vram=8.88GB
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:96: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+QW_V2_EVAL {"seed": 17, "arm": "qw_v2_full", "epoch": 6, "raw_macro": 0.7618008041658427, "raw_nll": 0.8917026677931049, "choice_acc": 0.7733333333333333, "score_qwk": 0.7454024124975283, "noul_acc": 0.7666666666666667, "hard_ece": 0.061407547297223, "case_exact": 0.27000001072883606, "case_aurc": 0.5974902829202786, "stats": {"t_eff": [0.03971289470791817, 0.04018579423427582, 0.04015165939927101], "std_phi": 0.028776198625564575, "beta_sem": 0.0022012649569660425, "score_chiral_slope": 0.004870707634836435}}
+EPOCH 7/8 loss=0.67662 time=92.31s peak_vram=8.88GB
+EPOCH 8/8 loss=0.72085 time=92.35s peak_vram=8.88GB
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:96: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+QW_V2_EVAL {"seed": 17, "arm": "qw_v2_full", "epoch": 8, "raw_macro": 0.7488175544700318, "raw_nll": 0.888325638890089, "choice_acc": 0.7533333333333333, "score_qwk": 0.7464526634100954, "noul_acc": 0.7466666666666667, "hard_ece": 0.059382083128726296, "case_exact": 0.25, "case_aurc": 0.5670150442529208, "stats": {"t_eff": [0.039685748517513275, 0.04021978750824928, 0.04014443978667259], "std_phi": 0.028808964416384697, "beta_sem": 0.0027063069865107536, "score_chiral_slope": 0.004705779254436493}}
+TRACE {"label": "Epoch 8", "seed": 17, "epoch": 8, "warmup_scale": 1.0, "t_eff": [0.039685748517513275, 0.04021978750824928, 0.04014443978667259], "t_eff_unit": [0.039685748517513275, 0.04021978750824928, 0.04014443978667259], "beta_sem": 0.0027063069865107536, "score_chiral_slope": 0.004705779254436493, "score_chiral_slope_tanh": 0.004705744329839945, "val_nll": null, "std_phi": null}
+SEED_ARM_DONE 17 qw_v2_full
+/mnt/data/lisiyuan/QML-laya/scripts/step_b1_case.py:548: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler() if (amp and device.type == "cuda") else None
+TRACE {"label": "Epoch 0", "seed": 17, "epoch": 0, "warmup_scale": 0.0, "t_eff": [0.0, 0.0, 0.0], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": 0.0, "score_chiral_slope_tanh": 0.0, "val_nll": null, "std_phi": null}
+/mnt/data/lisiyuan/QML-laya/.venv/lib/python3.12/site-packages/torch/optim/lr_scheduler.py:224: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  warnings.warn(
+EPOCH 1/8 loss=0.94709 time=90.52s peak_vram=8.88GB
+EPOCH 2/8 loss=0.70546 time=88.55s peak_vram=8.88GB
+TRACE {"label": "Epoch 2", "seed": 17, "epoch": 2, "warmup_scale": 0.5, "t_eff": [0.019999999552965164, 0.019999999552965164, 0.019999999552965164], "t_eff_unit": [0.03999999910593033, 0.03999999910593033, 0.03999999910593033], "beta_sem": 0.0, "score_chiral_slope": 0.0, "score_chiral_slope_tanh": 0.0, "val_nll": null, "std_phi": null}
+EPOCH 3/8 loss=0.70761 time=90.94s peak_vram=8.88GB
+EPOCH 4/8 loss=0.67634 time=91.43s peak_vram=8.88GB
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:96: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+QW_V2_EVAL {"seed": 17, "arm": "qw_v2_highsnr", "epoch": 4, "raw_macro": 0.7618783718538111, "raw_nll": 0.9164466533004277, "choice_acc": 0.8, "score_qwk": 0.7189684488947667, "noul_acc": 0.7666666666666667, "hard_ece": 0.016821855037710703, "case_exact": 0.27000001072883606, "case_aurc": 0.582462619216988, "stats": {"t_eff": [0.039960186928510666, 0.04005793482065201, 0.04003506153821945], "std_phi": 0.005051127634942532, "beta_sem": 0.005412304773926735, "score_chiral_slope": 0.00897553563117981}}
+EPOCH 5/8 loss=0.68027 time=91.58s peak_vram=8.88GB
+TRACE {"label": "Epoch 5", "seed": 17, "epoch": 5, "warmup_scale": 1.0, "t_eff": [0.039964206516742706, 0.04010162875056267, 0.040063511580228806], "t_eff_unit": [0.039964206516742706, 0.04010162875056267, 0.040063511580228806], "beta_sem": 0.0038618079852312803, "score_chiral_slope": 0.007729286327958107, "score_chiral_slope_tanh": 0.007729132194072008, "val_nll": null, "std_phi": null}
+EPOCH 6/8 loss=0.65368 time=92.35s peak_vram=8.88GB
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:96: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+QW_V2_EVAL {"seed": 17, "arm": "qw_v2_highsnr", "epoch": 6, "raw_macro": 0.7523035504494596, "raw_nll": 0.8966461638571099, "choice_acc": 0.7733333333333333, "score_qwk": 0.7302439846817119, "noul_acc": 0.7533333333333333, "hard_ece": 0.061113193820209036, "case_exact": 0.27000001072883606, "case_aurc": 0.5648441377537923, "stats": {"t_eff": [0.03996427357196808, 0.040108829736709595, 0.04004387557506561], "std_phi": 0.004425022751092911, "beta_sem": 0.0035387517418712378, "score_chiral_slope": 0.007863836362957954}}
+EPOCH 7/8 loss=0.68533 time=92.37s peak_vram=8.88GB
+EPOCH 8/8 loss=0.71890 time=92.08s peak_vram=8.88GB
+/mnt/data/lisiyuan/QML-laya/scripts/qwv2_crn_pilot.py:96: DeprecationWarning: In future, it will be an error for 'np.bool_' scalars to be interpreted as an index
+  mask_cal = torch.tensor([
+QW_V2_EVAL {"seed": 17, "arm": "qw_v2_highsnr", "epoch": 8, "raw_macro": 0.7581405306697522, "raw_nll": 0.8898578343889333, "choice_acc": 0.7533333333333333, "score_qwk": 0.7544215920092564, "noul_acc": 0.7666666666666667, "hard_ece": 0.07428084382677741, "case_exact": 0.25999999046325684, "case_aurc": 0.5722928960458991, "stats": {"t_eff": [0.03995863348245621, 0.04012085124850273, 0.040047623217105865], "std_phi": 0.004124575760215521, "beta_sem": 0.004407582804560661, "score_chiral_slope": 0.007329361513257027}}
+TRACE {"label": "Epoch 8", "seed": 17, "epoch": 8, "warmup_scale": 1.0, "t_eff": [0.03995863348245621, 0.04012085124850273, 0.040047623217105865], "t_eff_unit": [0.03995863348245621, 0.04012085124850273, 0.040047623217105865], "beta_sem": 0.004407582804560661, "score_chiral_slope": 0.007329361513257027, "score_chiral_slope_tanh": 0.007329230196774006, "val_nll": null, "std_phi": null}
+SEED_ARM_DONE 17 qw_v2_highsnr
+QW_V2_DONE

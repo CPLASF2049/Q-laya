@@ -1,12 +1,124 @@
 # QW-v2：面向低资源 Laya 的相位定向干涉与防坍缩量子游走实验方案
 
-> 版本：1.0（严格确定性底座版）
+> 版本：1.1（2026-12-22 修订：回到 QW-v2；QW-v2.1-NoZ 路线停止）
 >
-> 日期：2026-12-21
+> 日期：2026-12-22
 >
 > 适用范围：Laya System 1 决策引擎低资源微调（25% / 250 cases 优先验证）
 >
 > 核心原则：**所有实验臂均在严格确定性底座（`--deterministic` + 每 arm 独立播种 + 固定 `make_epoch_case_order`）下运行；绝不触碰已消费的旧 400-case test。**
+
+> **当前执行入口：`scripts/qwv2_crn_pilot.py`（9 runs：6 个原版 QW-v2 CRN 复核 + 3 个 QW-v2-HighSNR）。**
+>
+> **当前状态：QW-v2.1-NoZ Step 3 已判定 No-Go，不再作为主线；详见 §0。**
+
+---
+
+## 0. 2026-12-22 修订：回到 QW-v2
+
+### 0.1 结论先行
+
+回到 **QW-v2** 是对的。`QW-v2.1-NoZ` 把演化时间从 `init_t=0.04` 推到
+`init_t=0.08`、`t_max=0.20`，把 $O(t^2)$ 坏项放大了约 $25\times$，等于把
+QW-v2 最关键的 SNR 结构改坏。它同时改了 CRN、$t$ 上界、`init_t`、学习率、
+warmup 和 anchor $\mu$ 六个变量，因此从未在干净 CRN 下真正复测过**原版 QW-v2**。
+
+当前路线是 **QW-v2 原版 CRN 复核 + QW-v2-HighSNR 精修**，不是继续
+QW-v2.1-NoZ，也不是直接上 10-seed。
+
+### 0.2 为什么 v2.1-NoZ 走歪：SNR 一阶/二阶分解
+
+单激发量子游走的玻恩概率展开为
+
+$$
+p_j(t)=p_{0,j}
++\underbrace{2t\sum_{k\neq j}H_{jk}\sqrt{p_{0,j}p_{0,k}}\sin(\phi_j-\phi_k)}_{\text{好项：}O(t)\text{ 定向相长/相消干涉}}
++\underbrace{t^2\left((Ha)_j^2-a_j(H^2a)_j\right)}_{\text{坏项：}O(t^2)\text{ 盲目压平与负梯度陷阱}}
++O(t^3).
+$$
+
+因此有效信噪比为
+
+$$
+\mathrm{SNR}_{\mathrm{QW-v2}}
+=\frac{\text{好项 }O(t)}{\text{坏项 }O(t^2)}
+\propto \frac{2\sin(\Delta\phi)}{t}.
+$$
+
+`QW-v2.1-NoZ` 的改动方向与 SNR 相反：
+
+| 维度 | QW-v2（Stage 1 / 原版） | QW-v2.1-NoZ（Step 3） | 后果 |
+|---|---|---|---|
+| 演化时间 $t$ | 稳在 `init_t=0.04`、`t_max=0.15` | `init_t=0.08`、`t_max=0.20` | $t$ 放大 2–5 倍，$t^2$ 坏项最多放大 25 倍 |
+| 健康种子 17 / 43 | Full `0.7839 / 0.7724`；NLL `0.8742 / 0.8751` | `0.7727 / 0.7482` | 分别掉 `-1.12pp` / `-2.42pp`，把旧版退化重新请回来 |
+| 相位头 | `phase_lr=2e-4`、`phase_wd=0.1` | 沿用 `2e-4`、`wd=0.1` | 梯度被 $2t$ 缩小，再被重衰减压死，`std(phi)` 端到端只剩 `0.0002–0.022` |
+| 变量控制 | 原版 + double-RLCD 噪声 | 同时改 CRN / $t$ 上界 / `init_t` / lr / warmup / $\mu$ | 从未在干净 CRN 下测过原版 QW-v2；无法归因 |
+
+关键对照：
+
+- Native（CRN，3 seeds）：`0.785925 / 0.666063 / 0.778512`；
+- QW-v2.1-NoZ（Step 3，3-seed mean）：Epoch 8 Macro `0.7313`，只赢 seed29，健康 seed17/43 都低于 Native；
+- QW-v2.1-NoZ 的 `std(phi)` 已坍缩，说明 intended chiral phase 在端到端训练中没有工作；
+- Anchor $\mu$ 扫描中，`mu=0.10` 在 seed17 Epoch 8 得到 `Macro=0.786755`（Native `0.785925`）、NLL `0.8723`、CaseAURC `0.5213`，说明低 $\mu$ 值得保留；
+- 但仅降 $\mu$ 不能救回 `std(phi)`（mu=0 也只有约 0.02）；因此 HighSNR 必须同时压 $t$、解放相位头。
+
+### 0.3 当前 9-run 计划（合并执行，约 25 分钟）
+
+Native 的三条 CRN 基线已锁定为 `0.785925 / 0.666063 / 0.778512`，无需重跑。
+只需补跑 **6 + 3 = 9 个 run**，seeds 固定 `17, 29, 43`，8 epochs，25% 250-case
+分层 split，严格 `--deterministic`，CRN 共享噪声，评估 Epoch 4 / 6 / 8。
+
+**Step 1：6 runs，先把干净 CRN 下的原版 QW-v2 钉住**
+
+| arm | 关键配置 | 目的 |
+|---|---|---|
+| `QW-v2 NoPhase` | 原版：`init_t=0.04`、`t_max=0.15`、`t_min=0`、`scalar_lr=1e-3`、`phase` 关闭、`mu=0.5`、2-epoch warmup | 在 CRN 下确认无相位残差臂的真实底座 |
+| `QW-v2 Full` | 同上 + `phase_head`、`score_chiral_slope`、`phase_lr=2e-4`、`phase_wd=0.1` | 确认原版 chiral phase 在干净 CRN 下到底有没有贡献 |
+
+Step 1 只回答一个问题：**原版 QW-v2 自身在严格 CRN 下还剩多少优势？**
+不要再用旧 Stage 1 的 double-RLCD 噪声结果替代这一步。
+
+**Step 2：3 runs，QW-v2-HighSNR（只改三处）**
+
+| 项 | 设置 |
+|---|---|
+| $t$ 上界 | `t_max=[0.05, 0.08, 0.08]`（choice / score / noul），`init_t=0.04`，`t_min=0.02`；$t^2\le 0.0064$ |
+| 相位头 | `phase_lr=2e-3`、`phase_wd=0.0`；`beta_sem` 与 `score_chiral_slope` 也 `lr=2e-3`、`wd=0` |
+| Anchor $\mu$ | `mu=0.10`（原版为 0.5），配现有 2-epoch warmup |
+
+如果 HighSNR 后 `std(phi)` 仍被主干压到 0.02 量级，再单独做**一个**变量消融：
+对 `phase_head` 输入使用 `z.detach()`，其余全部不变；不要把 `detach` 和别的改动一起上。
+
+**Step 2 的验收重点是“健康种子 17 和 43 同时跑赢 Native”，不是 seed29-only 的均值。**
+
+### 0.4 Go / No-Go（当前路线）
+
+HighSNR 必须同时满足：
+
+1. 健康种子 **seed17 与 seed43** 的 MacroPrimary 都高于同 CRN 的 Native；
+2. 至少 2/3 seeds 的 MacroPrimary 高于 Native，且均值领先不是由 seed29 的 Native 崩塌单独驱动；
+3. Raw NLL 不劣于 Native，seed 方差和最差 seed 不出现新的崩塌；
+4. 相对同 CRN 的 `QW-v2 NoPhase` 有可解释的相位/残差增量，而不能只靠 $t$ 路径或 anchor 的额外训练；
+5. 报告 `t_eff`、`std(phi)`、`beta_sem`、`score_chiral_slope`；相位必须明显高于已坍缩的 0.02 量级。
+
+若 HighSNR 仍不满足上述条件：**停止端到端 10-seed 扩增**，回到冻结主干的二阶段
+QW-v2 验证，或按原计划封档；不要用增加 seed 数来掩盖健康种子失败。
+
+### 0.5 代码现状与执行对齐
+
+当前代码已经支持该计划：
+
+- `src/qw_v2_chiral.py`：支持标量或长度 3 的 `t_max` / `t_min`、`detach_phase`；
+  并保留 masked-log 的 `clamp_min(1e-8)` 修复；
+- `scripts/step_b1_case.py`：已接入 `qw_v2_highsnr`、逐题型 $t$ 上界、HighSNR
+  优化器分组、CRN anchor 以及单次 RLCD warmup；
+- `scripts/qwv2_crn_pilot.py`：默认一次跑 `qw_v2_nophase`、`qw_v2_full`、`qw_v2_highsnr`
+  三臂 × 3 seeds = 9 runs，正好对应 §0.3；
+- `QW-v2.1-NoZ` 的 Step 3 结论是 No-Go；它的 t 上界、NoZ 配置和旧 10-seed
+  扩增计划不再作为当前主线。
+
+> 重要：Step 1 使用 **mu=0.5** 的原版 QW-v2；Step 2 使用 **mu=0.10** 的 HighSNR。
+> CRN 与 warmup 的随机数协议必须保持当前实现，不要回退到 double-RLCD。
 
 ---
 
@@ -64,7 +176,7 @@ $$W_{jk} = M_{jk} \cdot \Big(1 + \beta_{\text{sem}}\,\operatorname{ReLU}\big(\co
 
 ## 3. 分阶段实验协议
 
-### 3.1 Stage 1（当前立即执行）：4 臂 × 3-seed 干净验真
+### 3.1 历史 Stage 1（已完成，仅存档；当前执行以 §0.3 为准）：4 臂 × 3-seed 干净验真
 
 暂不提前消耗 GPU 跑旧配置的经典对照，先用 **4 臂 × 3 seeds（12 runs）** 同时完成旧线封档与 `QW-v2` 首轮验证：
 
@@ -85,7 +197,7 @@ $$W_{jk} = M_{jk} \cdot \Big(1 + \beta_{\text{sem}}\,\operatorname{ReLU}\big(\co
 2. **参数轨迹**：Epoch 0 / 2 / 5 / 8 的 `t_eff[0..2]`、`beta_sem`、`score_chiral_slope` 及 `val loss`；
 3. **开销监控**：记录 seed17 第 1 轮在 `math` SDPA 下的单 epoch 耗时与峰值 VRAM。
 
-### 3.3 Go / No-Go 放行门槛
+### 3.3 历史 Go / No-Go 放行门槛
 
 * **放行进入 Stage 2**：`QW-v2 Full`（或 `NoPhase`）在干净 3-seed 上同时满足：① 3-seed `MacroPrimary` 均值领先 `Native` $\ge +0.6\text{pp}$ 且至少 `2/3`（理想 `3/3`）seed 胜出；② `Raw NLL` 不劣于 `Native`；③ seed 方差与最差 seed 表现不逊于 `Native`（不再出现崩塌）。
 * **Stage 2 动作（仅过线后启动）**：补齐**同 Anchor/Warmup 条件对齐的经典对照**（`Classical-Diff` + 1,025 参数经典残差门控对照），随后扩至 10 seeds（25% & 10%）、4 折跨工作流 LOWO 与带 `RZ` 相位门的 PennyLane 等价单测。

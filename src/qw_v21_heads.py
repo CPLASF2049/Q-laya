@@ -105,8 +105,8 @@ class QWv21XYDetuningHead(nn.Module):
 
     def forward(self, z, native_logits, mask, qtype_ids, warmup_scale=1.0):
         B, M, K, _ = z.shape
-        masked_logits = native_logits.masked_fill(~mask, -1e9)
-        native_log_probs = torch.log_softmax(masked_logits, dim=-1)
+        masked_logits = native_logits.masked_fill(~mask, -1e4)
+        native_log_probs = torch.log_softmax(masked_logits, dim=-1).float()
 
         if warmup_scale <= 0.0:
             return native_log_probs, native_log_probs
@@ -194,8 +194,8 @@ class ClassicalMatchHead(nn.Module):
     def forward(self, z, native_logits, mask, qtype_ids, warmup_scale=1.0):
         B, M, K, _ = z.shape
         device, dtype = z.device, z.dtype
-        masked_logits = native_logits.masked_fill(~mask, -1e9)
-        native_log_probs = torch.log_softmax(masked_logits, dim=-1)
+        masked_logits = native_logits.masked_fill(~mask, -1e4)
+        native_log_probs = torch.log_softmax(masked_logits, dim=-1).float()
 
         if warmup_scale <= 0.0:
             return native_log_probs, native_log_probs
@@ -206,7 +206,7 @@ class ClassicalMatchHead(nn.Module):
         else:
             gate = torch.sigmoid(self.gate_head(z_n).squeeze(-1) + self.gate_bias)
         delta = self.res_scale * gate * torch.tanh(self.res_head(z_n).squeeze(-1))
-        adj_logits = (native_logits + float(warmup_scale) * delta).masked_fill(~mask, -1e9)
+        adj_logits = (native_logits + float(warmup_scale) * delta).masked_fill(~mask, -1e4)
         p0 = torch.where(mask, torch.softmax(adj_logits, dim=-1), torch.zeros_like(adj_logits))
 
         idx = torch.arange(K, device=device)
